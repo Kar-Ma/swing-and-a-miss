@@ -2,6 +2,25 @@ import * as T from 'three'
 import {mesh,vec} from './world.js'
 // Horizontal sections: elevation, half width, depth, then horizontal and depth offsets.
 export function form(parent,mat,rows,fold=0,n=36){
+ // Interpolate the profile before skinning. Limit the tangents at seams
+ // and cuffs so tight folds retain their shape when a joint bends.
+ const rings=[]
+ for(let i=0;i<rows.length-1;i++){
+  const a=rows[Math.max(0,i-1)],b=rows[i],c=rows[i+1],d=rows[Math.min(rows.length-1,i+2)]
+  const h=c[0]-b[0],steps=Math.min(5,Math.max(1,Math.ceil(h/.022)))
+  for(let j=0;j<steps;j++){
+   const t=j/steps,r=[b[0]+t*h]
+   for(let k=1;k<=4;k++){
+    const u=b[k]||0,v=c[k]||0,delta=v-u
+    const limit=m=>Math.sign(m)===Math.sign(delta)?Math.sign(m)*Math.min(Math.abs(m),2*Math.abs(delta)):0
+    const l=limit(h*(v-(a[k]||0))/(c[0]-a[0]||1))
+    const m=limit(h*((d[k]||0)-u)/(d[0]-b[0]||1))
+    r.push(u+delta*t*t*(3-2*t)+t*(1-t)*((1-t)*l-t*m))
+   }
+   rings.push(r)
+  }
+ }
+ rings.push(rows[rows.length-1]);rows=rings
  const vertices=[],uv=[],ix=[]
  for(let j=0;j<rows.length;j++){
   const [y,w,d,x=0,z=0]=rows[j]

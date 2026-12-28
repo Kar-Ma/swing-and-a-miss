@@ -46,8 +46,13 @@ function catchingHand(wrist,s,keeper){
   line(hand,grip,[[-.07,-.101,.052],[-.052,-.119,.023],[-.038,-.137,.013]],.003)
   orb(hand,0x457568,0,-.062,.019,.036,.041,.006)
   line(hand,ivory,[[-.04,-.083,.014],[0,-.093,.025],[.04,-.082,.014]],.002)
-  form(hand,ink,[[-.031,.042,.03],[-.025,.045,.032],[.033,.052,.04],[.042,.05,.04]])
-  for(const y of [-.02,.032])rod(hand,ivory,[0,y,0],[0,y+.004,0],y<0?.045:.052,undefined,24).scale.z=.8
+  const cuff=group(wrist.parent,0,-.262,0)
+  form(cuff,ink,[[-.033,.033,.031],[-.018,.048,.045],[.021,.051,.05],[.058,.056,.055],[.064,.052,.051],[.064,.036,.035]])
+  for(const y of [-.013,.051]){
+   const r=y<0?.05:.056
+   form(cuff,ivory,[[y,r,r],[y+.004,r,r]])
+  }
+  orb(wrist,leather,0,0,0,.039,.037,.036)
  }
  return {hand,fingers}
 }
@@ -66,17 +71,17 @@ export function catcher(scene,x,{torso,head,shoe}){
   const shoulder=body.bone(chest,'Shoulder'+s,.19*s,.337),elbow=body.bone(shoulder,'Elbow'+s,0,-.313),wrist=body.bone(elbow,'Wrist'+s,0,-.262)
   cloth(shoulder,elbow,.313,skin,[[.13,.061],[.23,.055],[.302,.045],[.33,.047],[.375,.054],[.428,.048],[.51,.035],[.57,.03],[.59,.024],[.6,0]])
   cloth(shoulder,elbow,.313,ivory,[[-.077,0],[-.057,.059],[0,.089],[.075,.086],[.135,.079],[.17,.085],[.188,.08],[.202,.081],[.208,.058]])
-  rod(shoulder,ink,[0,-.187,0],[0,-.193,0],.082)
+  rod(shoulder,ink,[0,-.187,0],[0,-.193,0],.086,undefined,32)
   const hip=body.bone(waist,'Hip'+s,.093*s,0),knee=body.bone(hip,'Knee'+s,0,-.442),ankle=body.bone(knee,'Ankle'+s,0,-.428)
   cloth(hip,knee,.442,ivory,[[-.08,.04],[-.037,.103,.119],[.051,.111,.123],[.13,.11,.115],[.25,.098],[.34,.09],[.39,.093],[.428,.095],[.465,.088],[.49,.082],[.536,.092],[.59,.086],[.7,.074],[.79,.069],[.823,.074],[.86,.066],[.88,.063]])
   const boot=group(ankle,0,-.098,0);shoe(boot,0,0);boot.children[0].rotation.y=0
+  const guard=keeper?group(ankle):null
   if(keeper){
-   const guard=group(knee,0,-.208,-.069)
-   guard.rotation.y=Math.PI
-   form(guard,ivory,[[-.193,.061,.041],[-.15,.077,.05],[.096,.089,.057],[.168,.082,.054],[.189,.068,.04]])
-   for(let i=-2;i<=2;i++)orb(guard,0xeee7d6,.03*i,-.02,.05-.004*i*i,.017,.155,.014)
+   const shell=group(guard,0,.211,.075)
+   form(shell,ivory,[[-.195,0,0],[-.193,.061,.041],[-.15,.077,.05],[.096,.089,.057],[.168,.082,.054],[.189,.068,.04],[.193,0,0]])
+   for(let i=-2;i<=2;i++)orb(shell,0xeee7d6,.03*i,-.02,.05-.004*i*i,.017,.155,.014)
   }
-  arms.push({s,shoulder,elbow,wrist,hip,knee,ankle,...catchingHand(wrist,s,keeper)})
+  arms.push({s,shoulder,elbow,wrist,hip,knee,ankle,guard,...catchingHand(wrist,s,keeper)})
  }
  body.bind()
  const rotation=(a,b,c)=>new T.Quaternion().setFromEuler(new T.Euler(a,b,c,'YXZ'))
@@ -84,21 +89,26 @@ export function catcher(scene,x,{torso,head,shoe}){
   const active=b.hit&&['nick','miss'].includes(b.hit.type)
   const progress=active?smooth((1.7-b.z)/8.5):0
   const target=b.x+b.vx*Math.max(0,b.z+7)/Math.abs(b.vz)
+  const near=1-smooth((Math.abs(target-x)-.86)/.52)
   let q=clamp(target-x,-1,1)*progress
   const load=smooth((15-b.z)/12)*(1-progress)
-  const high=clamp((b.y-.48)/.54)*progress
+  const high=clamp((b.y-.48)/.54)*progress*near
+  const low=clamp((.44-b.y)/.4)*progress*near
   const close=active?smooth((-b.z-6.2)/.72)*clamp(1.6-Math.abs(target-x)):0
-  const near=1-smooth((Math.abs(target-x)-.86)/.52)
   q*=.13+.87*near
   g.position.set(x+q*.69,0,-7.42)
-  waist.position.set(.058*q,(keeper?.651:.709)-.061*load+.152*high,-.063)
+  waist.position.set(.058*q,(keeper?.651:.709)-.061*load+.152*high-.165*low,-.063)
   chest.rotation.set(.68+.09*load-.21*high,-.081*x+.13*q,-.19*q,'YXZ')
   orient(neck,rotation(.04+.09*load-.16*high,Math.atan2(b.x-g.position.x,Math.max(1.4,b.z+7.4)),0))
-  for(const {s,hip,knee,ankle,shoulder,elbow,wrist,hand,fingers} of arms){
+  for(const {s,hip,knee,ankle,shoulder,elbow,wrist,guard,hand,fingers} of arms){
    const foot=vec(.316*s-.108*q,.098,-.006+s*.03).add(g.position)
    solve(hip,knee,ankle,foot,vec(.71*s,0,1))
    orient(ankle,rotation(0,.37*s,0))
-   const targetWrist=vec(s*(keeper?.168:.142)+q*.32,mix((keeper?.574:.657)-.069*load,clamp(b.y+.083,.457,1.1),progress),.488+.065*progress-.018*close).add(g.position)
+   if(guard){
+    const up=point(knee).sub(point(ankle)).normalize()
+    orient(guard,new T.Quaternion().setFromUnitVectors(vec(0,1,0),up).multiply(rotation(0,s*.14,0)))
+   }
+   const targetWrist=vec(s*((keeper?.168:.142)-.023*close)+q*.32,mix((keeper?.574:.657)-.069*load,clamp(b.y+.099,.224,1.1),progress*near),.488+.065*progress-.018*close).add(g.position)
    solve(shoulder,elbow,wrist,targetWrist,vec(s*.77,-.32,-1))
    orient(wrist,rotation(-.29+high*.69,-s*(.26+.26*close),-s*(.36+.14*progress)))
    fingers.rotation.x=-.19-.67*close

@@ -13,7 +13,7 @@ Use Node 22 and npm ci if dependencies are missing. Run npm run dev for Vite. Ru
 - world.js, people.js and ball.js generate the ground, characters and close foreground ball.
 - sound.js synthesises wind, impacts and footsteps. The crowd uses generated audio.
 
-This prototype uses an authored hand POV, a defensive shot and leave with a history-dependent guard, tuned swing and bounce, swept planes for contacts, simplified catch zones and an LBW check assuming a genuine shot. No scoring, full bowling rig, replay, cutter input, wear or reverse swing yet. Character motion and stadium are procedural placeholders. No public deployment.
+This prototype uses an authored hand POV, a defensive shot and leave with a history-dependent guard, tuned swing and bounce, swept planes for contacts, simplified catch zones and an LBW check assuming a genuine shot. No scoring, video replay, cutter input, wear or reverse swing yet. Character motion and stadium are procedural. No public deployment.
 
 ## Second playtest
 
@@ -39,6 +39,26 @@ Sound generated the distant conversation and wicket applause separately. The qui
 
 Open Motion study.html to orbit the batter or bowler and scrub through the release. The viewer retimes a defensive delivery for inspection. The 2.54-second approach uses an elevated centre-line tracking shot and a gradual push toward the seam. The arm slows through the delivery stride and control starts at release. The viewer shows the complete follow-through. The viewer is silent. Both standalone files are rebuilt with npm run export.
 
-The Three.js rigs use bone hierarchies and weighted vertex deformation. The 21-joint batter has a segmented spine, two-bone arm and leg solvers, moving clavicles and rigid accessories. The 17-joint bowling hand includes the wrist, palm and three joints per finger. The right-arm bowler drives the hand from a 16-joint body rig with a keyed shoulder arc, leg inverse kinematics and timed footfalls. The other fielders remain simplified procedural characters.
+The Three.js rigs use bone hierarchies and weighted vertex deformation. The 21-joint batter has a segmented spine, two-bone arm and leg solvers, moving clavicles and rigid accessories. The 17-joint bowling hand includes the wrist, palm and three joints per finger. The right-arm bowler drives the hand from a 16-joint body rig with a keyed shoulder arc, leg inverse kinematics and timed footfalls. The keeper and slips have skinned limbs, cupped hands and animated finger groups. Select Keeper or Slip in the viewer to inspect a staged catch. The live game uses the simulated ball trajectory and catch zones.
 
 Run node rig-test.js for the joint and alignment checks. Run node motion-test.js for the standalone viewer controls at two viewport sizes. Run node bowler-test.js for the bowler and camera snapshots. These tests use local Chrome.
+
+## Local version history
+
+The Git repository tracks source, audio, dependency lockfile, tests and export scripts. The two standalone HTML files are rebuilt from source. Use git log --oneline --decorate to see checkpoints. The history begins with the working slow-release build.
+
+- slow-release preserves the 2.94-second approach.
+- broadcast-camera restores the 2.54-second approach with the earlier players.
+- player-models keeps the 2.54-second approach and adds the revised players and catch views.
+
+To try an older version without touching this checkout, clone the bundle into a separate directory. For example, from the directory containing the bundle, run the following commands. Exports go one level above the cloned repository.
+
+```sh
+git clone "Swing and a Miss.bundle" review/crease
+cd review/crease
+git switch --detach broadcast-camera
+npm ci
+npm run export
+```
+
+The bundle is a snapshot. Later commits stay in the local repository until a new bundle is created.

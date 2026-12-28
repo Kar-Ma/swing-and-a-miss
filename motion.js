@@ -57,10 +57,10 @@ function draw(now){
  if(catching){
   const x=catching==='keeper'?0:-1.7
   const u=smooth((t-.18)/.64),d=Math.max(2.42,1.66/camera.aspect)
-  const shot={...frames[contact],hit:{type:'nick'},x,y:.59+.21*Math.sin(u*Math.PI),z:1.7-8.57*u,vx:0,vz:-11}
+  const shot={...frames[contact],hit:{type:'nick'},x:x-.48*(1-u),y:.59+.41*Math.sin(u*Math.PI),z:1.7-8.57*u,vx:.616,vz:-11}
   field(shot)
-  ball.visible=t>.24
-  ball.position.set(x,shot.y,shot.z)
+  ball.visible=u>.7
+  ball.position.set(shot.x,shot.y,shot.z)
   camera.position.set(x+d*Math.sin(angle)*Math.cos(tilt),.66+d*Math.sin(tilt),-7.15+d*Math.cos(angle)*Math.cos(tilt))
   camera.lookAt(x,.66,-7.15)
   $('phase').textContent=t<.18?'Ready':u<.91?'Tracking the edge':'Gather'

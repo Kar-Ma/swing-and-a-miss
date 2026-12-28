@@ -6,6 +6,7 @@ const p=await browser.newPage({viewport:{width:960,height:600}})
 const errors=[]
 p.on('pageerror',e=>errors.push(e.message))
 await p.goto(new URL('../Motion study.html',import.meta.url).href)
+assert.deepEqual(errors,[])
 const snap=async (n,t)=>{
  await p.locator('#scrub').evaluate((e,t)=>{e.value=t;e.dispatchEvent(new Event('input'))},t)
  await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
@@ -14,6 +15,8 @@ const snap=async (n,t)=>{
 for(const mode of ['keeper','slip']){
  await p.locator('#'+mode).click()
  await snap(mode,110);await snap(mode+'Close',820)
+ await p.mouse.move(380,280);await p.mouse.down();await p.mouse.move(218,280);await p.mouse.up()
+ await snap(mode+'Profile',820)
 }
 await p.locator('#batter').click()
 await snap('side',735)

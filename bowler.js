@@ -13,9 +13,10 @@ const root=group(scene),body=rig(root),joint=body.bone
 const pelvis=joint(root,'Pelvis'),spine=joint(pelvis,'Spine',0,.12),chest=joint(spine,'Chest',0,.12)
 const neck=joint(chest,'Neck',0,.32)
 const shirt=torso(chest);shirt.scale.y=1.135;shirt.position.y=-.245;shirt.rotation.y=Math.PI
-head(neck,false).rotation.y=Math.PI
-orb(pelvis,0xfffaeb,0,.025,0,.175,.124,.144)
 const limbs=[],skin=0xa35636,white=0xfffae9
+head(neck,false).rotation.y=Math.PI
+form(pelvis,white,[[-.094,.071,.074],[-.067,.142,.115],[-.021,.18,.142],[.032,.182,.143],[.083,.171,.128],[.139,.165,.122]],.035)
+form(pelvis,0xefe9dc,[[.061,.177,.14],[.07,.179,.141],[.087,.176,.138],[.09,.169,.13]],.018)
 function sleeve(a,b,len,c,rows,fold=.04){
  const p=point(a)
  const shape=form(root,c,rows.map(([t,r,d=r])=>[p.y-t,r,d,p.x,p.z]).reverse(),fold)
@@ -25,7 +26,7 @@ for(const s of [-1,1]){
  const shoulder=joint(chest,'Shoulder'+s,s*.206,.17),elbow=joint(shoulder,'Elbow'+s,0,-.335),wrist=joint(elbow,'Wrist'+s,0,-.28)
  sleeve(shoulder,elbow,.335,skin,[[.09,.064],[.21,.062],[.298,.049],[.325,.047],[.345,.048],[.37,.053],[.415,.055],[.49,.044],[.575,.032],[.62,.029],[.64,0]],.006)
  sleeve(shoulder,elbow,.335,white,[[-.079,0],[-.067,.052],[-.03,.083],[.028,.093],[.08,.087],[.114,.091],[.146,.083],[.19,.079],[.197,.084],[.211,.083],[.213,.06]])
- rod(shoulder,0x353942,[0,-.197,0],[0,-.203,0],.084)
+ rod(shoulder,0x353942,[0,-.197,0],[0,-.203,0],.088,undefined,32)
  if(s<0){
   orb(wrist,skin,0,-.044,0,.036,.064,.046)
   for(let i=0;i<4;i++)orb(wrist,skin,.008,-.096+.005*Math.abs(i-1),.02*i-.03,.024,.034,.012)
