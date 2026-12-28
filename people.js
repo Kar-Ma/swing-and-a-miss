@@ -1,3 +1,4 @@
+import {equipment} from './kit.js'
 import {scene,orb,group,rod,box,vec,mesh,texture,rand} from './world.js'
 import * as T from 'three'
 import {rig,point,orient,solve,blend} from './rig.js'
@@ -8,28 +9,16 @@ function tube(g,c,v,r){mesh(g,new T.TubeGeometry(new T.CatmullRomCurve3(v.map(a=
 export function head(p,helmet,variant=0){
  const h=group(p)
  h.scale.set(.96,1,.985)
- form(h,skin,[[-.124,.037,.04,0,.046],[-.098,.075,.069,0,.02],[-.038,.095,.098],[.018,.094,.1],[.08,.089,.092]])
- if(variant!==2)form(h,variant===1?0x402921:0x331f1a,[[-.136,.032,.039,0,.047],[-.118,.062,.063,0,.035],[-.091,.078,.079,0,.021],[-.062,.085,.092,0,.012],[-.045,.082,.088,0,.009]],.045)
- if(variant!==2)orb(h,0x281913,0,-.056,.107,.045,.009,.009)
- form(h,skin,[[-.055,.008,.01,0,.099],[-.046,.018,.018,0,.104],[-.032,.013,.019,0,.102],[.012,.01,.009,0,.095]])
- orb(h,0x54211b,0,-.073,.107,.033,.005,.006)
- for(let s of [-1,1]){
- orb(h,skin,.093*s,-.019,0,.018,.036,.023)
- orb(h,0x291913,.039*s,.003,.094,.022,.004,.005).rotation.z=s*.07
- orb(h,0x39211d,.04*s,-.012,.094,.017,.005,.006)
- orb(h,0x171314,.04*s,-.012,.099,.006,.005,.003)
- orb(h,0xb39067,.04*s-.002,-.011,.102,.0014)
+ const cap=helmet||variant===2
+ const face=equipment(h,helmet?'helmet':cap?'cap':'hair',cap?0xd69e80:0xc38d70)
+ face.position.y=cap?-.008:.003
+ if(!cap){
+  face.rotation.z=.155
+  orb(h,0x291913,0,.025,-.044,.086,.096,.073)
  }
- if(!helmet){
-  form(h,0x241d19,[[-.077,.063,.067,0,-.035],[-.009,.095,.089,0,-.017],[.053,.094,.093]])
-  form(h,navy,[[.007,0,0],[.008,.101,.112,0,-.007],[.021,.106,.114,0,-.007],[.047,.106,.114,0,-.006],[.088,.094,.101],[.122,.053,.058],[.13,.01,.01]])
-  const peak=orb(h,navy,0,.02,.114,.101,.009,.085)
-  peak.rotation.x=.108
-  line(h,blue,[[-.093,.022,.119],[0,.008,.197],[.093,.022,.119]],.0026)
-  for(const s of [-1,1])line(h,blue,[[s*.063,.023,.086],[s*.062,.078,.073],[s*.04,.113,.039],[0,.131,0]],.0015)
-  orb(h,blue,0,.13,0,.009,.004,.009)
-  return h
- }
+ face.scale.x=variant===1?.96:1
+ orb(h,skin,0,-.115,-.024,.061,.099,.063)
+ if(!helmet)return h
  const shell=new T.MeshStandardMaterial({color:0x202327,roughness:.36,metalness:.18})
  form(h,shell,[[.016,.124,.139,0,-.011],[.04,.126,.142,0,-.011],[.09,.12,.134,0,-.015],[.127,.10,.111,0,-.019],[.153,.069,.083,0,-.023],[.169,.038,.045,0,-.023],[.175,0,0,0,-.023]])
  for(const s of [-1,1]){
@@ -55,8 +44,8 @@ export function torso(p){
  form(g,shirt,[[-.079,.144,.123],[-.025,.168,.135],[.016,.174,.133],[.041,.16,.12],[.063,.177,.138],[.079,.168,.127],[.107,.171,.124],[.149,.163,.119],[.199,.172,.12],[.256,.191,.132],[.308,.213,.137],[.352,.22,.122],[.386,.191,.106],[.407,.145,.092],[.429,.088,.078]],.032)
 
 
- rod(g,skin,[0,.36,0],[0,.535,0],.074,.073)
- rod(g,white,[0,.406,0],[0,.465,0],.109,.094)
+ orb(g,skin,0,.436,0,.067,.088,.068)
+ rod(g,white,[0,.406,0],[0,.436,0],.094,.083,28)
  for(const s of [-1,1])tube(g,blue,[[s*.113,.411,.052],[s*.077,.379,.116],[0,.29,.135]],.006)
  for(let i=0;i<3;i++)orb(g,0xc7b99d,0,.28-.022*i,.14,.004)
  for(const s of [-1,1]){
@@ -67,15 +56,10 @@ export function torso(p){
 }
 export function shoe(g,x,z){
  const f=group(g,x,0,z);f.rotation.y=-.46
- // Rounded heel, instep, toe box and a thin tread.
- form(f,0x343b40,[[.006,0,0,0,.006],[.007,.048,.118,0,.006],[.014,.062,.141,0,.006],[.029,.064,.143,0,.006],[.033,.061,.14,0,.006]])
- form(f,white,[[.025,.063,.14,0,.006],[.041,.065,.143,0,.006],[.059,.063,.141,0,.004],[.076,.061,.127,0,-.008],[.105,.056,.091,0,-.04],[.134,.052,.065,0,-.059],[.142,.043,.058,0,-.06],[.144,0,0,0,-.057]])
- for(const side of [-1,1])for(const z of [-.082,.041,.087])orb(f,0x645d54,.028*side,.006,z,.009,.005,.009)
- for(let i=0;i<5;i++){
-  const z=.008+i*.017,y=.137-i*.01
-  line(f,0xe3dbc7,[[-.028,y-.008,z],[0,y,z+.004],[.028,y-.008,z]],.0033)
- }
- for(const s of [-1,1])line(f,blue,[[s*.051,.084,-.085],[s*.061,.059,-.012],[s*.055,.053,.069]],.004)
+ equipment(f,'boot')
+ orb(f,white,0,.105,-.027,.058,.047,.085)
+ for(const side of [-1,1])line(f,blue,[[side*.048,.055,-.086],[side*.054,.048,-.02],[side*.049,.046,.048]],.003)
+
 }
 function pad(g,x,z){
  const p=group(g,x,.092,z);p.rotation.y=-.15
@@ -221,4 +205,4 @@ export function pose(b,time=0){
 }
 import {catcher} from './catching.js'
 const catchers=[0,-1.7,-3.35].map(x=>catcher(scene,x,{torso,head,shoe}))
-export function field(b){for(const update of catchers)update(b)}
+export function field(b,time=0){for(const update of catchers)update(b,time)}

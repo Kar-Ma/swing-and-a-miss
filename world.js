@@ -5,12 +5,22 @@ export const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
 renderer.autoClear=false
 document.body.prepend(renderer.domElement)
-scene.fog=new T.FogExp2(0xf3dbbe,.0064)
-const sun=new T.DirectionalLight(0xffdfb5,3.15)
+scene.fog=new T.FogExp2(0xf3dbbe,.0073)
+const sun=new T.DirectionalLight(0xffdfbc,2.85)
 sun.position.set(-11,8,4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048)
 Object.assign(sun.shadow.camera,{left:-7,right:7,bottom:-8,top:8,near:.1,far:36})
-sun.shadow.bias=-.00015;sun.shadow.normalBias=.004
-scene.add(sun,new T.HemisphereLight(0xd3e5ff,0xf5c899,1.18))
+sun.shadow.bias=-.00015;sun.shadow.normalBias=.0025;sun.shadow.radius=2
+scene.add(sun,sun.target,new T.HemisphereLight(0xd3e5ff,0xf5c899,1.31))
+// Keep the moving bowler inside the shadow map. Recenter on the striker
+// after release so the shadow resolution around the bat stays high.
+export function lightPitch(z){
+ const centre=Math.round(z*32)/32
+ sun.target.position.z=centre
+ sun.position.z=centre+4
+}
+const rim=new T.DirectionalLight(0xffe6c6,.64)
+rim.position.set(6,4,-8)
+scene.add(rim)
 let seed=517
 export const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
 export const vec=(...a)=>new T.Vector3(...a)
@@ -38,9 +48,9 @@ const sky=new T.Mesh(new T.SphereGeometry(220,48,48),new T.ShaderMaterial({
  }`}))
 scene.add(sky)
 const field=texture(1024,1024,(c,w,h)=>{
- c.fillStyle='#508037';c.fillRect(0,0,w,h)
+ c.fillStyle='#437b3a';c.fillRect(0,0,w,h)
  for(let i=0;i<320000;i++){c.fillStyle=rand()<.5?'#20461e55':'#e5e67d42';c.fillRect(rand()*w,rand()*h,1,rand()*6)}
- c.fillStyle='#17290824';c.fillRect(0,0,w,h/2)
+ c.fillStyle='#112e2225';c.fillRect(0,0,w,h/2)
 })
 field.wrapS=field.wrapT=T.RepeatWrapping;field.repeat.set(16,16)
 function ground(t,w,h,y,z){const m=mesh(scene,new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:t}),0,y,z);m.rotation.x=-Math.PI/2;m.castShadow=false;return m}
@@ -100,7 +110,7 @@ stadium.castShadow=stadium.receiveShadow=false
   const z=rand()*22-1,x=(rand()<.5?1:-1)*(1.77+rand()**2*4.3)
   const h=.012+rand()*.026,w=.002+rand()*.004,shade=rand()*.22
   v.push(x-w,0,z,x+w,0,z,x+.018*rand(),h,z-.004)
-  c.push(.042,.072,.012,.042,.072,.012,.14+shade,.27+shade,.042)
+  c.push(.048,.146,.038,.053,.16,.042,.105+shade*.4,.26+shade*.5,.064)
  }
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute(v,3));geo.setAttribute('color',new T.Float32BufferAttribute(c,3))

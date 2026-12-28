@@ -42,10 +42,16 @@ export function stands({scene,mesh,group,box,rod,texture,rand}){
   let sh=c.createLinearGradient(0,0,0,h);sh.addColorStop(0,'#071424d9');sh.addColorStop(.64,'#15243860');sh.addColorStop(.82,'#11233526');sh.addColorStop(1,'#141a2300')
   c.fillStyle=sh;c.fillRect(0,0,w,h)
  })
+ // Soften distant seat rows and suppress subpixel shimmer on the zoom.
+ seating.anisotropy=1
+ const spectators=new T.MeshBasicMaterial({map:seating})
+ spectators.onBeforeCompile=shader=>{
+  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>', 'diffuseColor *= texture2D(map, vMapUv, .58);')
+ }
  seating.wrapS=T.RepeatWrapping;seating.repeat.x=-4
  for(let tier=0;tier<2;tier++){
   const r=61+5*tier,y=1+10*tier
-  ring(r,7.85,y+3.925,new T.MeshBasicMaterial({map:seating}),10)
+  ring(r,7.85,y+3.925,spectators,10)
   ring(r+8,2.4,y+8.9,steel)
   ring(r+3.9,.6,y+7.86,cream)
   ring(r+3.86,.33,y+7.83,0x1a535c)

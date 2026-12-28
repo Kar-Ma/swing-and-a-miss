@@ -54,10 +54,14 @@ function curve(t,keys){
 const travel=t=>curve(t,[[0,0],[1.68,7.14],[2.04,8.58],[2.32,9.78],[2.54,10.21],[2.84,11.23],[3.1,11.86]])
 const offset=vec()
 function animate(t){
+ // Concentrate angular speed at release. The correction goes to zero at
+ // contact and at either end of the arc, preserving root and foot timing.
+ const relative=t-duration
+ const armTime=t+1.04*relative*Math.exp(-((relative/.021)**2))
  const phase=(t-.055)*Math.PI/.28,run=1-smooth((t-1.54)/.39),arc=keys=>curve(t,keys)
- const stride=Math.cos(phase),turn=arc([[1.57,0],[1.98,-.84],[2.28,-.73],[2.54,.12],[2.83,.77],[3.1,.38]])
- const lean=arc([[1.62,-.16],[2.04,.035],[2.31,.09],[2.54,-.245],[2.78,-.67],[3.1,-.34]])
- const bank=arc([[1.75,0],[2.21,-.18],[2.54,.15],[2.77,.35],[3.1,.08]])
+ const stride=Math.cos(phase),turn=arc([[1.57,0],[1.98,-.84],[2.28,-.73],[2.46,-.38],[2.54,.23],[2.67,.88],[2.83,.77],[3.1,.38]])
+ const lean=arc([[1.62,-.16],[2.04,.035],[2.31,.09],[2.46,-.065],[2.54,-.31],[2.67,-.74],[2.78,-.67],[3.1,-.34]])
+ const bank=arc([[1.75,0],[2.21,-.18],[2.51,.285],[2.59,.18],[2.77,.28],[3.1,.08]])
  const h=mix(arc([[1.61,.934],[1.73,.878],[1.9,1.061],[2.08,.86],[2.23,.914],[2.34,.868],[2.51,.952],[2.72,.852],[2.89,.87],[3.1,.94]]),.912-.047*Math.cos(2*phase),run)
  pelvis.position.set(.03*stride*run,h,-travel(t))
  pelvis.rotation.y=turn*.44+.15*stride*run
@@ -79,18 +83,18 @@ function animate(t){
   const goal=vec(.112*s,height,-z).add(root.position)
   solve(hip,knee,ankle,goal,vec(s*.13,0,-1))
   orient(ankle,rot(-lift*(1.07+.45*Math.cos(Math.PI*u)),i===7?-.65*(1-u):-.08*s))
-  const swing=right?arc([[1.58,.1],[1.87,1.09],[2.04,.59],[2.21,-.1],[2.39,-1.47],[2.54,-3.39],[2.72,-5.62],[3.1,-6.47]]):
+  const swing=right?curve(armTime,[[1.58,.1],[1.87,1.09],[2.04,.59],[2.21,-.1],[2.39,-1.41],[2.49,-2.56],[2.54,-3.52],[2.59,-4.55],[2.72,-5.92],[3.1,-6.47]]):
    arc([[1.57,0],[1.89,1.13],[2.16,2.95],[2.31,2.59],[2.49,.42],[2.69,-.74],[3.1,.24]])
   const bend=right?arc([[1.62,1.33],[1.98,1.81],[2.23,.35],[2.36,.055],[2.57,.025],[2.85,.88],[3.1,.61]]):
    arc([[1.62,1.45],[1.94,.97],[2.22,.19],[2.49,1.76],[2.74,1.04],[3.1,.76]])
   const angle=mix(swing,-.12+.58*s*stride,run)
-  orient(shoulder,rot(angle,turn*.42,s*(.19+.13*(1-run))*(1-.83*brace)+(right?.54*smooth((t-2.56)/.18):0)))
+  orient(shoulder,rot(angle,turn*.42,s*(.19+.13*(1-run))*(1-.83*brace)+(right?-.72*smooth((t-2.54)/.15):0)))
   elbow.rotation.x=mix(bend,1.48+.17*s*stride,run)
   if(right){
-   wrist.rotation.set(arc([[1.56,-2.86],[1.95,-3.15],[2.24,-3.34],[2.45,-3.25],[2.54,-2.91],[2.68,-2.94],[3.1,-3.2]]),-.05*run,-.1*run)
+   wrist.rotation.set(curve(armTime,[[1.56,-2.86],[1.95,-3.15],[2.24,-3.34],[2.49,-2.79],[2.527,-2.77],[2.54,-3.035],[2.573,-3.68],[2.68,-3.21],[3.1,-3.2]]),-.05*run,-.1*run)
   }
  }
- fingers(1-smooth((t-2.501)/.075),t,true)
+ fingers(1-smooth((t-2.519)/.037),t,true)
  return point(socket)
 }
 const release=vec(-.31,2.16,18.45)
@@ -134,7 +138,7 @@ export function depart(camera,b,time,ratio){
 export const centre=()=>point(pelvis)
 hideBowler()
 export function actionTime(t){
- return curve(t,[[0,0],[1.22,1.46],[1.76,2.104],[2.04,2.368],[2.26,2.483],[2.54,2.54],[2.82,2.564]])
+ return curve(t,[[0,0],[1.22,1.46],[1.76,2.104],[2.04,2.368],[2.26,2.471],[2.45,2.52],[2.515,2.537],[2.54,2.54],[2.565,2.542]])
 }
 // Start on the line through both wickets. Keep yaw and roll fixed as the
 // camera descends, centring the seam only during the delivery stride.
@@ -151,10 +155,10 @@ export function approach(camera,t,ratio){
  const height=mix(1.95,1.13,smooth((t-.25)/1.57))
  const target=vec(release.x*line,mix(height,release.y,smooth((t-1.94)/.43)),offset.z-travel(a))
  target.z=mix(target.z,p.z,smooth((t-1.86)/.37))
- target.lerp(p,smooth((t-2.03)/.29))
+ target.lerp(p,smooth((t-2.04)/.45))
  // Interpolate projected size independently of focal length.
  const wide=Math.max(2.49,.95/ratio)
- const push=curve(t,[[0,0],[.9,.073],[1.56,.225],[1.94,.39],[2.2,.65],[2.54,1],[2.82,1]])
+ const push=curve(t,[[0,0],[.9,.073],[1.56,.225],[1.94,.39],[2.2,.575],[2.4,.797],[2.54,1],[2.68,1.04]])
  const span=wide*Math.pow(close/wide,push)
- camera.position.set(0,span*.547*smooth((t-2.18)/.36),span/f).applyQuaternion(camera.quaternion).add(target)
+ camera.position.set(0,span*.547*smooth((t-2.33)/.21),span/f).applyQuaternion(camera.quaternion).add(target)
 }

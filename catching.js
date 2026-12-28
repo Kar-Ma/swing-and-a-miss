@@ -85,20 +85,24 @@ export function catcher(scene,x,{torso,head,shoe}){
  }
  body.bind()
  const rotation=(a,b,c)=>new T.Quaternion().setFromEuler(new T.Euler(a,b,c,'YXZ'))
- return b=>{
+ return (b,time)=>{
   const active=b.hit&&['nick','miss'].includes(b.hit.type)
   const progress=active?smooth((1.7-b.z)/8.5):0
   const target=b.x+b.vx*Math.max(0,b.z+7)/Math.abs(b.vz)
   const near=1-smooth((Math.abs(target-x)-.86)/.52)
   let q=clamp(target-x,-1,1)*progress
-  const load=smooth((15-b.z)/12)*(1-progress)
+  const load=smooth((15+x*.38-b.z)/12)*(1-progress)
+  const ready=1-progress
+  const settle=Math.sin(time*3.1+x*1.27)*.008*ready
+  const shift=Math.sin(time*2.15+x)*.016*ready
+  const bounce=b.bounce?Math.sin(Math.PI*clamp((5-b.z)/4))*ready:0
   const high=clamp((b.y-.48)/.54)*progress*near
   const low=clamp((.44-b.y)/.4)*progress*near
   const close=active?smooth((-b.z-6.2)/.72)*clamp(1.6-Math.abs(target-x)):0
   q*=.13+.87*near
   g.position.set(x+q*.69,0,-7.42)
-  waist.position.set(.058*q,(keeper?.651:.709)-.061*load+.152*high-.165*low,-.063)
-  chest.rotation.set(.68+.09*load-.21*high,-.081*x+.13*q,-.19*q,'YXZ')
+  waist.position.set(.058*q+shift,(keeper?.651:.709)+settle+.027*bounce-.061*load+.152*high-.165*low,-.063)
+  chest.rotation.set(.68+.09*load-.21*high,-.081*x+.13*q,-.19*q-shift*.9,'YXZ')
   orient(neck,rotation(.04+.09*load-.16*high,Math.atan2(b.x-g.position.x,Math.max(1.4,b.z+7.4)),0))
   for(const {s,hip,knee,ankle,shoulder,elbow,wrist,guard,hand,fingers} of arms){
    const foot=vec(.316*s-.108*q,.098,-.006+s*.03).add(g.position)
@@ -108,7 +112,7 @@ export function catcher(scene,x,{torso,head,shoe}){
     const up=point(knee).sub(point(ankle)).normalize()
     orient(guard,new T.Quaternion().setFromUnitVectors(vec(0,1,0),up).multiply(rotation(0,s*.14,0)))
    }
-   const targetWrist=vec(s*((keeper?.168:.142)-.023*close)+q*.32,mix((keeper?.574:.657)-.069*load,clamp(b.y+.099,.224,1.1),progress*near),.488+.065*progress-.018*close).add(g.position)
+   const targetWrist=vec(s*((keeper?.168:.142)-.023*close)+q*.32,mix((keeper?.574:.657)+settle+.042*bounce-.069*load,clamp(b.y+.099,.224,1.1),progress*near),.488+.065*progress-.018*close).add(g.position)
    solve(shoulder,elbow,wrist,targetWrist,vec(s*.77,-.32,-1))
    orient(wrist,rotation(-.29+high*.69,-s*(.26+.26*close),-s*(.36+.14*progress)))
    fingers.rotation.x=-.19-.67*close

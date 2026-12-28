@@ -13,7 +13,7 @@ const snap=async (n,t)=>{
  await p.screenshot({path:'../../work/'+n+'.png'})
 }
 await p.locator('#bowler').click()
-for(const x of [400,650,740,785,819,890])await snap('b'+x,x)
+for(const x of [400,650,740,785,819,837,890])await snap('b'+x,x)
 await p.locator('#batter').click()
 await snap('side',735)
 await p.mouse.move(360,280);await p.mouse.down();await p.mouse.move(270,305);await p.mouse.up()
@@ -35,7 +35,7 @@ if(mobile)await p.setViewportSize({width:320,height:590})
 await p.addInitScript(()=>{window.requestAnimationFrame=f=>window.cb=f;window.t=100})
 await p.goto(new URL('../Swing and a Miss.html',import.meta.url).href)
 await p.evaluate(()=>{window.cb(100);document.getElementById('go').click()})
-for(const x of [160,1800,2030,2200,2350,2500,2539,2540,2580,2620,2690]){
+for(const x of [160,1800,2030,2200,2350,2430,2500,2539,2540,2560,2580,2620,2690]){
  await p.evaluate(x=>{while(window.t<x+100)window.cb(window.t=Math.min(x+100,window.t+80))},x)
  if(x===2539||x===2540)assert.equal(await p.locator('#cue').textContent(),x===2539?'GET READY':'YOU’RE IN CONTROL')
  await p.screenshot({path:'../../work/'+(mobile?'narrow':'run')+x+'.png'})

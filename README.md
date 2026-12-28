@@ -1,6 +1,6 @@
 # Swing & a Miss
 
-First playable study of a silent cricket ball. Open the sibling HTML in a WebGL2 browser. Geometry and textures are generated locally. The two commentary voices and stadium ambience are embedded. No network connection required.
+First playable study of a silent cricket ball. Open the sibling HTML in a WebGL2 browser. The game combines custom geometry with adapted CC0 head and shoe meshes. See [asset notes](ASSETS.md). The two commentary voices and stadium ambience are embedded. No network connection required.
 
 Take a wicket in six deliveries. Space or click starts the next ball. After release, tap or hold left for outswing, right for inswing, up for more backspin or down for less. Drag on touch devices. The seam holds its angle when released. The pitch ends your control. Try one straight delivery, then a short early nudge. A full-strength curve often misses everything.
 
@@ -50,6 +50,7 @@ The Git repository tracks source, audio, dependency lockfile, tests and export s
 - slow-release preserves the 2.94-second approach.
 - broadcast-camera restores the 2.54-second approach with the earlier players.
 - player-models keeps the 2.54-second approach and adds the revised players and catch views.
+- driving-release adds the new shoulder and wrist motion, textured model sections and tracking shadows. The Release tab magnifies 55 milliseconds around the live rig’s release. Run node release-test.js to check hand velocity, forward travel, launch alignment and follow-through.
 
 To try an older version without touching this checkout, clone the bundle into a separate directory. For example, from the directory containing the bundle, run the following commands. Exports go one level above the cloned repository.
 

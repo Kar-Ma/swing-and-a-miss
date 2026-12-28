@@ -1,10 +1,10 @@
 import {bowl,hideBowler,centre,duration} from './bowler.js'
-import {scene,camera,renderer,orb} from './world.js'
+import {scene,camera,renderer,lightPitch} from './world.js'
 import {pose,field} from './people.js'
 import {delivery,tick,smooth,clamp} from './sim.js'
-import {foreground} from './ball.js'
+import {matchBall} from './ball.js'
 const $=id=>document.getElementById(id)
-const ball=orb(scene,0x991422,0,0,0,.036)
+const ball=matchBall();scene.add(ball)
 const frames=[],b=delivery()
 b.seam=0
 while(!b.end){
@@ -18,13 +18,13 @@ let catching=''
 function tab(h,full=false,mode=''){
  catching=mode
  for(const name of ['keeper','slip'])$(name).setAttribute('aria-pressed',String(mode===name))
- angle=mode?.12:full?1.32:-1.05;bowling=full;hideBowler()
+ angle=h?1.27:mode?.12:full?1.32:-1.05;bowling=full;hideBowler()
  $('bowler').setAttribute('aria-pressed',String(full))
 
- hand=h;t=0;play(true)
+ hand=h;t=0;play(true);size()
  $('batter').setAttribute('aria-pressed',String(!h&&!full&&!mode))
  $('hand').setAttribute('aria-pressed',String(h))
- $('hint').textContent=mode?'Drag to orbit the '+(mode==='slip'?'fielder':'keeper'):full?'Drag to orbit the bowler':h?'Scrub to inspect the fingertips':'Drag to orbit the batter'
+ $('hint').textContent=mode?'Drag to orbit the '+(mode==='slip'?'fielder':'keeper'):full?'Drag to orbit the bowler':h?'Drag to orbit the release':'Drag to orbit the batter'
  renderer.domElement.style.cursor=h?'default':'grab'
 }
 function play(p){playing=p;$('play').textContent=p?'Pause':'Play'}
@@ -37,7 +37,7 @@ $('rate').onclick=()=>{speed=speed===1?.25:speed*2;$('rate').textContent=speed+'
 $('scrub').oninput=e=>{play(false);t=e.target.value/1000}
 window.onkeydown=e=>{if(e.code==='Space'){e.preventDefault();play(!playing)}}
 const canvas=renderer.domElement
-canvas.onpointerdown=e=>{if(hand)return;canvas.setPointerCapture(e.pointerId);pointer=[e.clientX,e.clientY]}
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pointer=[e.clientX,e.clientY]}
 canvas.onpointermove=e=>{if(pointer){angle-=(e.clientX-pointer[0])*.009;tilt=clamp(tilt+(e.clientY-pointer[1])*.005,-.19,.9);pointer=[e.clientX,e.clientY]}}
 canvas.onlostpointercapture=()=>pointer=null
 function size(){
@@ -53,12 +53,12 @@ function draw(now){
  const index=Math.min(frames.length-1,Math.floor(t<.74?contact*t/.74:contact+(frames.length-contact)*(t-.74)/.26))
  const f=hand?frames[0]:frames[index]
  pose(f,hand?0:t*4.7);field(f)
- ball.visible=!hand;ball.position.set(f.x,f.y,f.z+.036*smooth((3.5-f.z)/1.75))
+ ball.children[0].rotation.x=f.spin;ball.visible=!hand;ball.position.set(f.x,f.y,f.z+.036*smooth((3.5-f.z)/1.75))
  if(catching){
   const x=catching==='keeper'?0:-1.7
   const u=smooth((t-.18)/.64),d=Math.max(2.42,1.66/camera.aspect)
   const shot={...frames[contact],hit:{type:'nick'},x:x-.48*(1-u),y:.59+.41*Math.sin(u*Math.PI),z:1.7-8.57*u,vx:.616,vz:-11}
-  field(shot)
+  field(shot,t*2.45)
   ball.visible=u>.7
   ball.position.set(shot.x,shot.y,shot.z)
   camera.position.set(x+d*Math.sin(angle)*Math.cos(tilt),.66+d*Math.sin(tilt),-7.15+d*Math.cos(angle)*Math.cos(tilt))
@@ -75,19 +75,25 @@ function draw(now){
   ball.position.set(-.31+age*.6,2.16-3.85*age-4.905*age*age,18.45-37*age)
   $('phase').textContent=sec<1.68?'Run-up':sec<2.04?'Gather':sec<2.32?'Back foot lands':sec<2.49?'Front foot braces':sec<2.59?'Release':'Follow-through'
  }else if(hand){
-  camera.position.set(-.31,2.1,18.55);camera.lookAt(0,.84,1)
-  $('phase').textContent=t<.21?'Seam grip':t<.39?'Wrist opens':t<.56?'Finger extension':'Release'
+  // Magnify the final 55 ms of the same delivery used by the game.
+  const sec=duration+(t-.62)*.055
+  const palm=bowl(sec),age=Math.max(0,sec-duration)
+  const d=Math.max(.56,.5/camera.aspect)
+  ball.visible=sec>duration
+  ball.position.set(-.31+age*.6,2.16-3.85*age-4.905*age*age,18.45-37*age)
+  ball.children[0].rotation.x=age*16*Math.PI
+  const focus=palm.clone().lerp(ball.position,.36*smooth(age/.02))
+  camera.position.set(focus.x+d*Math.sin(angle)*Math.cos(tilt),focus.y+d*Math.sin(tilt),focus.z+d*Math.cos(angle)*Math.cos(tilt))
+  camera.lookAt(focus)
+  $('phase').textContent=t<.30?'Arm drive':t<.62?'Wrist snap':t<.79?'Release':'Follow-through'
  }else{
   const d=Math.max(3.21,2.47/camera.aspect)
   camera.position.set(.13+d*Math.sin(angle)*Math.cos(tilt),.83+d*Math.sin(tilt),1.1+d*Math.cos(angle)*Math.cos(tilt))
   camera.lookAt(.13,.83,1.1)
   $('phase').textContent=f.hit?'Follow-through':index>=pitch?'Downswing':f.z<8?'Front foot planted':f.z<13?'Stride':'Backlift'
  }
+ lightPitch(hand?18:bowling?centre().z:catching?-7:0)
  renderer.clear();renderer.render(scene,camera)
- if(hand){
-  const u=clamp((t-.18)/.6)
-  foreground(renderer,{...f,seam:0,spin:Math.max(0,t-.57)*4.1},camera.aspect, 'run',1.8+t*.6,1-smooth(u),true)
- }
  requestAnimationFrame(draw)
 }
 requestAnimationFrame(draw)
