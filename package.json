@@ -1,0 +1,1 @@
+{"name":"swing-and-a-miss","private":true,"type":"module","scripts":{"dev":"vite","build":"vite build","preview":"vite preview","test":"node test.js","export":"vite build && node export.js"},"dependencies":{"three":"0.180.0"},"devDependencies":{"playwright":"1.56.1","vite":"7.2.2"}}

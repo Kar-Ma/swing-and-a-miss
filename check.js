@@ -1,0 +1,43 @@
+import {tick,delivery,expectation,lbw} from './sim.js'
+import assert from 'node:assert/strict'
+const outcomes=new Set()
+function run(i,s,r=8,m=0,ramp=false){
+ const b=delivery(i,m);b.rps=r
+ while(!b.end&&b.t<2){
+  if(!b.bounce)b.seam=ramp?Math.sign(s)*Math.min(Math.abs(s),1+b.t/.085*10):s
+  tick(b)
+ }
+ assert(b.end&&b.hit&&b.bounce)
+ assert(b.bounce.z>2&&b.bounce.z<7)
+ if(!s&&!m)assert.equal(b.end,'block')
+ outcomes.add(b.end)
+ return b
+}
+const win=b=>['lbw','wood','keeper','slip','played'].includes(b.end)
+for(const ramp of [false,true]){
+ for(const m of [0,-1,1]){
+ const results={}
+ for(let i=0;i<6;i++)for(let r=5;r<=15;r++)for(let s=-18;s<=18;s++){
+ const b=run(i,s,r,m,ramp)
+ if(s>0)results[b.end]=(results[b.end]||0)+1
+ }
+ console.log(ramp?'Held keys':'Fixed',m,results)
+ }}
+console.log(outcomes)
+for(const name of ['miss','block','wood','played','keeper','slip','lbw','pad','batpad','leave','short'])assert(outcomes.has(name))
+for(const [x,y,px,reason] of [[.12,.4,0,'Impact outside leg'],[.01,.4,.12,'Pitched outside leg'],[.05,.8,0,'Going over'],[.10,.4,0,'Missing leg'],[0,.4,0,'Hitting the stumps']]){
+ const b={vx:1.2,vy:1,vz:-28,bounce:{x:px}}
+ assert.equal(lbw(b,x,y,1.48),reason==='Hitting the stumps')
+ assert.equal(b.appeal.reason,reason)
+}
+function over(seq){
+ let h=[]
+ for(const s of seq){
+  const b=run(h.length,s,8,expectation(h),true)
+  h.push(b);if(win(b))break
+ }
+ return h
+}
+for(const seq of [[-10,-10,10],[0,0,10],[18,18,18,18,18,18],[-18,-18,-18,-18,-18,-18]])console.log(seq,over(seq).map(b=>b.end))
+assert(win(over([-10,-10,10]).at(-1)))
+assert(!win(over([0,0,10]).at(-1)))

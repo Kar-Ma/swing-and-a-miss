@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Swing and a Miss</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#163341;color:white;font:600 15px Arial,sans-serif;overflow:hidden;touch-action:none;user-select:none}canvas,#hud{position:fixed;inset:0;width:100%;height:100%}#hud{background:linear-gradient(#041e34a8,transparent 38%,transparent 65%,#071816a6);pointer-events:none}
+button{color:inherit;border:0;cursor:pointer;font:inherit;pointer-events:auto}
+nav,aside{display:flex;align-items:center;gap:14px;position:absolute;top:4%;left:3.6%}
+aside{left:auto;right:3.6%}#mute{background:#092434a8;border:1px solid #fff5;border-radius:50%;width:43px;height:43px;display:grid;place-items:center}
+#balls{display:flex;gap:6px}i{display:block;width:11px;height:11px;border:1.6px solid;border-radius:50%}i.current{background:#ffdf57;border-color:#ffdf57}i.used{background:#fff8;border:0}i.win{background:#abfbb6;border:0}
+small,#tag{font:bold 12px Arial;letter-spacing:2px;text-transform:uppercase}
+#intro,#finish{text-align:center;position:absolute;top:10.5%;width:100%;text-shadow:0 3px 20px #072b4260}
+h1,h2{font-weight:400;font:normal min(10vw,13.4vh)/1 Impact,Haettenschweiler,'Arial Narrow',sans-serif;letter-spacing:.002em;font-synthesis:none;margin:10px 0 0;transform:skew(-9deg);text-transform:uppercase;color:#fff9e6}
+em{font-style:normal;color:#ffdd4f}
+#action{position:absolute;bottom:6%;width:100%;text-align:center}
+#go{background:#ffdc4c;color:#122c30;min-width:210px;padding:17px 26px;border-radius:100px;box-shadow:0 3px 13px #17181333;font-weight:800;font-size:17px}
+#go:hover{background:#fff299}#help{margin-top:15px;font-size:14px;text-shadow:0 1px 5px #000}
+#detail{font-size:17px;margin:12px auto;width:90%;text-shadow:0 1px 6px #000}
+[hidden]{display:none!important}
+#readout{position:absolute;bottom:6%;display:flex;width:100%;justify-content:space-between;padding:0 6%;text-shadow:0 2px 6px #101e22}#readout div:last-child{text-align:right}
+strong{font:bold 25px Arial;display:block;margin:6px 0}#cue{position:absolute;left:0;right:0;top:8%;text-align:center;color:#ffdf57;text-shadow:0 1px 5px #111;font-size:17px}
+#hint{position:absolute;bottom:1.8%;width:100%;text-align:center;text-shadow:0 1px 5px #111;font-size:13px}
+@media(max-aspect-ratio:1/1){#intro,#finish{top:15%}h1,h2{font-size:12vw}small,#tag{font-size:10px}#help{font-size:13px}#cue{top:11%}strong{font-size:18px}#readout{bottom:12%}#hint{bottom:5%}}
+@media(max-height:500px){#intro,#finish{top:7%}#go{padding:10px 16px}#help{margin-top:6px}#detail{margin-top:4px}#cue{top:4%}#hint{display:none}nav{gap:6px;flex-direction:column}}
+#voice{border-radius:24px;padding:10px 15px;background:#082938ce;border:1px solid #fff5;font-size:13px}
+#voice[aria-pressed=true]{color:#ffde56}
+#finish{top:0;bottom:0;padding-top:max(55px,10vh);background:linear-gradient(#051d32aa,transparent 50%,#031822aa)}
+#finish h2{font-size:min(9vw,10vh);margin-top:5px}
+#detail{max-width:640px;margin-top:8px;line-height:1.35;text-wrap:balance}
+nav,aside{z-index:2}section{position:absolute;width:min(94%,690px);bottom:clamp(115px,21vh,160px);left:50%;transform:translateX(-50%);background:#082739ef;border:1px solid #ffffff3b;border-radius:16px;padding:13px 15px 11px;text-shadow:none}
+header{display:flex;justify-content:space-between;font-size:13px;white-space:pre}
+#lean{color:#ffdf57}
+#strip{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:10px 0}
+#strip button{padding:5px 0 7px;background:#ffffff0b;border:1px solid transparent;border-radius:7px;font-size:12px;color:#d9e8ee}
+#strip button:disabled{opacity:.45;cursor:default}
+#strip button.selected{border-color:#ffdf57;background:#ffdd4f12}
+#strip span{color:white;display:flex;gap:3px;align-items:center;justify-content:center;margin-bottom:3px}
+#strip .won{color:#8cf0ad}#numbers{font-size:12px;color:#d9e8ee}
+#finish:not([hidden])+#action{bottom:4%}
+@media(max-width:600px){section{padding:9px 5px}header{font-size:11px;padding:0 4px}#strip{gap:2px}#strip button{font-size:10px}#strip span{flex-direction:column;gap:0}#numbers{font-size:11px}#voice{padding:7px;font-size:11px}aside{gap:5px}#detail{font-size:15px}#finish{padding-top:14vh}#finish h2{font-size:11vw}}
+@media(max-height:540px){#finish{padding-top:4vh}#finish h2{font-size:8vh}#detail{font-size:13px;margin:3px auto;width:70%}section{bottom:60px;padding:6px 9px}#strip{margin:4px 0}#strip button{padding:1px}#finish:not([hidden])+#action #help{display:none}#finish:not([hidden])+#action{bottom:2%}}
+</style>
+<div id="hud">
+<nav><small id="count">Over 01</small><span id="balls"></span></nav>
+<aside><button id="voice" title="Toggle commentary" aria-pressed="true">Comms on</button><button id="mute" aria-label="Toggle sound"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="wave" d="M15 8q4 4 0 8M18 5q7 7 0 14"/></svg></button></aside>
+<div id="intro"><small>One wicket &nbsp; / &nbsp; Six balls</small><h1>Swing <em>&amp;</em> a Miss</h1></div>
+<div id="finish" hidden><small id="tag"></small><h2 id="result"></h2><p id="detail" aria-live="polite"></p>
+<section><header><span id="tally"></span><span id="lean"></span></header>
+<div id="strip"></div><div id="numbers"></div></section></div>
+<div id="action"><button id="go">Start over &nbsp; →</button><div id="help">You’re the ball. Beat the bat.</div></div>
+<div id="meters" hidden><div id="cue"></div><div id="readout"><div><small>Seam</small><strong id="angle"></strong></div><div><small>Spin</small><strong id="rpm"></strong></div></div><div id="hint"></div></div>
+</div><script type=module src="/main.js"></script></html>

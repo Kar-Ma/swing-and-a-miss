@@ -1,0 +1,44 @@
+# Swing & a Miss
+
+First playable study of a silent cricket ball. Open the sibling HTML in a WebGL2 browser. Geometry and textures are generated locally. The two commentary voices and stadium ambience are embedded. No network connection required.
+
+Take a wicket in six deliveries. Space or click starts the next ball. After release, tap or hold left for outswing, right for inswing, up for more backspin or down for less. Drag on touch devices. The seam holds its angle when released. The pitch ends your control. Try one straight delivery, then a short early nudge. A full-strength curve often misses everything.
+
+## Development
+
+Use Node 22 and npm ci if dependencies are missing. Run npm run dev for Vite. Run npm run export to regenerate dist and the sibling standalone file. Use node check.js for 14,652 simulation cases and targeted checks. After export, npm test exercises recorded commentary, replay, mute controls, a complete over, restart and a setup wicket. Use node test.js mobile for simulated touch. The browser checks require Chrome and save screenshots in ../../work.
+
+- sim.js integrates in SI units at 1,200 steps per physical second. The camera runs at a different time scale.
+- main.js controls the over, camera, inputs and outcomes.
+- world.js, people.js and ball.js generate the ground, characters and close foreground ball.
+- sound.js synthesises wind, impacts and footsteps. The crowd uses generated audio.
+
+This prototype uses an authored hand POV, a defensive shot and leave with a history-dependent guard, tuned swing and bounce, swept planes for contacts, simplified catch zones and an LBW check assuming a genuine shot. No scoring, full bowling rig, replay, cutter input, wear or reverse swing yet. Character motion and stadium are procedural placeholders. No public deployment.
+
+## Second playtest
+
+Tap a past delivery after each ball to inspect its measured deviation at the bat, final seam angle, spin before bounce and pad decision. Less than 1.8 cm of movement counts as straight. The batter remembers recent deviation with reduced weight for leaves. Watch the guard and change direction when the batter starts anticipating you. The model is deterministic.
+
+## Commentary
+
+Sound generated 35 English cues across two voices. The original takes were cut, faded and levelled. clips.js holds mono 24 kHz PCM. radio.js schedules the call and reply against the Web Audio clock. No remote speech service or API key is needed during play.
+
+Comms starts on. Switch it off for effects only. The speaker button silences both. Select a delivery after play to hear its exchange again. A new over or final ball gets its own introduction. Other replies may finish during the run-up and fade before release. On-screen text is a separate summary.
+
+The desktop test records a local sample of the wicket call with the game effects for checking the mix.
+
+Run node check.js for outcome checks and node measure.js for a compact chart of the effect of steering. The fixed-angle comparison uses all six release presets, 5–15 revolutions per second and 1–18 degrees of inswing with a neutral guard. This is a sensitivity test, not a player win probability.
+
+## Visual and sound pass
+
+The batter uses shaped cross-sections, a moving front foot, linked shoulder and elbow poses, procedural head tracking, and a guarded face under the helmet. The grip uses curved sections along each finger with a staggered release. Terraces, steelwork and short grass are rendered in 3D. Spectators remain a painted texture on sloping tiers.
+
+Sound generated the distant conversation and wicket applause separately. The quiet track is trimmed and crossfaded, then played in two channels at different rates. Flight attenuates the spectators. A wicket plays one applause cue that fades into the next run-up. The master speaker controls all audio. No remote assets are needed.
+
+## Rigged motion
+
+Open Motion study.html to orbit the batter or bowler and scrub through the release. The viewer retimes a defensive delivery for inspection. The 2.94-second approach uses an elevated centre-line tracking shot and a gradual push toward the seam. The final 1.12 seconds stretch the arm rotation and camera move together. Control starts at release as the ball eases back to its usual flight speed over 220 ms. The viewer shows the complete follow-through. The viewer is silent. Both standalone files are rebuilt with npm run export.
+
+The Three.js rigs use bone hierarchies and weighted vertex deformation. The 21-joint batter has a segmented spine, two-bone arm and leg solvers, moving clavicles and rigid accessories. The 17-joint bowling hand includes the wrist, palm and three joints per finger. The right-arm bowler drives the hand from a 16-joint body rig with a keyed shoulder arc, leg inverse kinematics and timed footfalls. The other fielders remain simplified procedural characters.
+
+Run node rig-test.js for the joint and alignment checks. Run node motion-test.js for the standalone viewer controls at two viewport sizes. Run node bowler-test.js for the bowler and camera snapshots. These tests use local Chrome.
