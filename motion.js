@@ -14,19 +14,23 @@ while(!b.end){
 const pitch=frames.findIndex(f=>f.bounce),contact=frames.findIndex(f=>f.hit)
 let hand=false,t=.05,angle=-1.05,playing=true,speed=.5,tilt=.09,pointer=null
 let bowling=false
-function tab(h,full=false){
- angle=full?1.32:-1.05;bowling=full;hideBowler()
+let catching=''
+function tab(h,full=false,mode=''){
+ catching=mode
+ for(const name of ['keeper','slip'])$(name).setAttribute('aria-pressed',String(mode===name))
+ angle=mode?.12:full?1.32:-1.05;bowling=full;hideBowler()
  $('bowler').setAttribute('aria-pressed',String(full))
 
  hand=h;t=0;play(true)
- $('batter').setAttribute('aria-pressed',String(!h&&!full))
+ $('batter').setAttribute('aria-pressed',String(!h&&!full&&!mode))
  $('hand').setAttribute('aria-pressed',String(h))
- $('hint').textContent=full?'Drag to orbit the bowler':h?'Scrub to inspect the fingertips':'Drag to orbit the batter'
+ $('hint').textContent=mode?'Drag to orbit the '+(mode==='slip'?'fielder':'keeper'):full?'Drag to orbit the bowler':h?'Scrub to inspect the fingertips':'Drag to orbit the batter'
  renderer.domElement.style.cursor=h?'default':'grab'
 }
 function play(p){playing=p;$('play').textContent=p?'Pause':'Play'}
 $('batter').onclick=()=>tab(false)
 $('bowler').onclick=()=>tab(false,true)
+for(const name of ['keeper','slip'])$(name).onclick=()=>tab(false,false,name)
 $('hand').onclick=()=>tab(true)
 $('play').onclick=()=>play(!playing)
 $('rate').onclick=()=>{speed=speed===1?.25:speed*2;$('rate').textContent=speed+'×'}
@@ -43,14 +47,24 @@ function size(){
 window.onresize=size;size()
 let before=0
 function draw(now){
- if(playing)t=(t+Math.min(60,now-before)*.001*speed/(bowling?3.1:hand?1.18:4.7))%1
+ if(playing)t=(t+Math.min(60,now-before)*.001*speed/(catching?2.45:bowling?3.1:hand?1.18:4.7))%1
  before=now
  $('scrub').value=Math.round(t*1000)
  const index=Math.min(frames.length-1,Math.floor(t<.74?contact*t/.74:contact+(frames.length-contact)*(t-.74)/.26))
  const f=hand?frames[0]:frames[index]
  pose(f,hand?0:t*4.7);field(f)
  ball.visible=!hand;ball.position.set(f.x,f.y,f.z+.036*smooth((3.5-f.z)/1.75))
- if(bowling){
+ if(catching){
+  const x=catching==='keeper'?0:-1.7
+  const u=smooth((t-.18)/.64),d=Math.max(2.42,1.66/camera.aspect)
+  const shot={...frames[contact],hit:{type:'nick'},x,y:.59+.21*Math.sin(u*Math.PI),z:1.7-8.57*u,vx:0,vz:-11}
+  field(shot)
+  ball.visible=t>.24
+  ball.position.set(x,shot.y,shot.z)
+  camera.position.set(x+d*Math.sin(angle)*Math.cos(tilt),.66+d*Math.sin(tilt),-7.15+d*Math.cos(angle)*Math.cos(tilt))
+  camera.lookAt(x,.66,-7.15)
+  $('phase').textContent=t<.18?'Ready':u<.91?'Tracking the edge':'Gather'
+ }else if(bowling){
   const sec=t*3.1
   bowl(sec)
   const c=centre(),d=Math.max(4.75,3.54/camera.aspect)

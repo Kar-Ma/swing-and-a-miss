@@ -11,6 +11,11 @@ const snap=async (n,t)=>{
  await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
  await p.screenshot({path:'../../work/'+n+'.png'})
 }
+for(const mode of ['keeper','slip']){
+ await p.locator('#'+mode).click()
+ await snap(mode,110);await snap(mode+'Close',820)
+}
+await p.locator('#batter').click()
 await snap('side',735)
 await p.mouse.move(360,280);await p.mouse.down();await p.mouse.move(270,305);await p.mouse.up()
 await snap('pickup',380)

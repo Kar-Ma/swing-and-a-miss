@@ -14,8 +14,8 @@ footer{bottom:0;padding:65px 4vw 26px;background:linear-gradient(transparent,#05
 div{flex:1;min-width:0}section{display:flex;justify-content:space-between;gap:8px;align-items:center;text-shadow:0 1px 5px #12222a}
 input{width:100%;margin:9px 0 0;accent-color:#ffdc4c;pointer-events:auto;cursor:pointer}
 small{font-size:12px}
-@media(max-width:600px){header{flex-direction:column;gap:8px;padding-top:15px}footer{padding-bottom:22px;gap:8px}#play,#rate{padding:9px 6px;width:62px}body{font-size:12px}small{display:none}}
+@media(max-width:780px){nav button{padding:10px clamp(4px,2vw,14px)}header{flex-direction:column;gap:8px;padding-top:15px}footer{padding-bottom:22px;gap:8px}#play,#rate{padding:9px 6px;width:62px}body{font-size:12px}small{display:none}}
 </style>
-<header><b>Swing <em>&amp;</em> a Miss</b><nav><button id="batter" aria-pressed="true">Batter</button><button id="bowler" aria-pressed="false">Bowler</button><button id="hand" aria-pressed="false">Release</button></nav></header>
+<header><b>Swing <em>&amp;</em> a Miss</b><nav><button id="batter" aria-pressed="true">Batter</button><button id="bowler" aria-pressed="false">Bowler</button><button id="hand" aria-pressed="false">Release</button><button id="keeper" aria-pressed="false">Keeper</button><button id="slip" aria-pressed="false">Slip</button></nav></header>
 <footer><button id="play">Pause</button><div><section><span id="phase"></span><small id="hint">Drag to orbit the batter</small></section><input aria-label="Scrub movement" id="scrub" type="range" min="0" max="1000" value="0"></div><button id="rate">0.5×</button></footer>
 <script type="module" src="/motion.js"></script></html>

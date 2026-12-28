@@ -4,14 +4,6 @@ import {rig,point,orient,solve,blend} from './rig.js'
 import {form,line} from './form.js'
 import {smooth,mix} from './sim.js'
 const shirt=0xfff9df,white=0xfffdf1,navy=0x25272a,skin=0x985032,lip=0x512d23,blue=0x38414a
-function limb(p,c,r,s){
- const trouser=r>.09,sleeve=r>.08&&!trouser
- const obj=form(p,c,trouser?
- [[0,r*.91,r],[.07,r*1.04,r*1.06],[.102,r,r],[.142,r*1.08,r*1.04],[.18,r,r],[.26,r*1.11,r*1.13],[.61,s,s*1.16],[.87,s*1.04,s*1.16],[1,s*.87,s*.95]]:
- sleeve?[[0,0,0],[.09,r*.8,r*.8],[.27,r,r],[.6,s*1.15,s*1.15],[.88,s,s],[.9,s*1.05,s*1.05],[1,s*1.03,s*1.03],[1,0,0]]:
- [[0,r*.8,r*.85],[.18,r,r],[.35,r*1.01,r],[.72,s*1.13,s*1.08],[.92,s,s],[1,s*.96,s*.97]],trouser||sleeve?.064:0,24)
- return (a,b)=>{const dir=vec(...b).sub(vec(...a));obj.position.copy(vec(...a));obj.scale.y=dir.length()+.006;obj.quaternion.setFromUnitVectors(vec(0,1,0),dir.normalize())}
-}
 function tube(g,c,v,r){mesh(g,new T.TubeGeometry(new T.CatmullRomCurve3(v.map(a=>vec(...a))),20,r,7,false),c)}
 export function head(p,helmet){
  const h=group(p)
@@ -209,27 +201,6 @@ export function pose(b,time=0){
   orient(wrist,bat.quaternion)
  }
 }
-export const catchers=[]
-for(const x of [0,-1.7,-3.35]){
- const g=group(scene,x,0,-7.42),chest=torso(g),h=head(g,x===0)
- chest.position.set(0,.66,0);chest.rotation.x=.71;h.position.set(0,1.07,.369);h.rotation.y=-.097*x
- for(const s of [-1,1]){
- const k=[s*.345,.442,.222]
- shoe(g,s*.322,0);rod(g,shirt,[s*.322,.08,0],k,.071,.09);rod(g,shirt,k,[s*.086,.678,0],.094,.109)
- orb(g,shirt,...k,.095);rod(g,shirt,[s*.175,.91,.19],[s*.293,.71,.37],.081,.052)
- const arm=limb(g,skin,.054,.041),glove=group(g)
- orb(glove,x===0?0x185d50:skin,0,0,0,.091,.108,.057)
- for(let j=-2;j<3;j++)orb(glove,x===0?white:skin,j*.031,.067,.02,.019,.069,.023)
- catchers.push({x,s,g,arm,glove})
- }
-}
-export function field(b){
- for(const {x,s,g,arm,glove} of catchers){
- let k=b.hit&&['nick','miss'].includes(b.hit.type)?smooth((1.7-b.z)/8.5):0
- let target=b.x+b.vx*Math.max(0,b.z+7)/Math.abs(b.vz)
- let q=Math.min(1,Math.max(-1,target-x))*k
- g.position.x=x+q*.69
- glove.position.set(s*(.132-.065*k)+q*.31,mix(.51,Math.min(1.13,b.y),k),.5)
- arm([s*.293,.71,.37],glove.position.toArray())
- }
-}
+import {catcher} from './catching.js'
+const catchers=[0,-1.7,-3.35].map(x=>catcher(scene,x,{torso,head,shoe}))
+export function field(b){for(const update of catchers)update(b)}
