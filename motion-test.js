@@ -47,6 +47,13 @@ for(const mode of ['keeper','slip']){
  await snap(mode,110);await snap(mode+'Close',820)
  await p.mouse.move(380,280);await p.mouse.down();await p.mouse.move(218,280);await p.mouse.up()
  await snap(mode+'Profile',820)
+ await p.locator('#low').click()
+ await snap(mode+'LowProfile',820)
+ await p.mouse.move(218,280);await p.mouse.down();await p.mouse.move(380,280);await p.mouse.up()
+ await snap(mode+'Low',820)
+ await snap(mode+'HeldLow',980)
+ assert.equal(await p.locator('#phase').textContent(),'Held')
+ await p.locator('#waist').click()
 }
 await p.locator('#batter').click()
 await snap('side',735)

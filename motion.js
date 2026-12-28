@@ -1,4 +1,4 @@
-import {broken,afterContact,followEdge,wicketCamera} from './aftermath.js'
+import {broken,receive,afterContact,followEdge,wicketCamera} from './aftermath.js'
 import {impact as pitchContact} from './impact.js'
 import {bowl,hideBowler,centre,duration} from './bowler.js'
 import {scene,camera,renderer,lightPitch} from './world.js'
@@ -65,7 +65,7 @@ function showReplay(){
  lightPitch(0);renderer.clear();renderer.render(scene,camera)
 }
 let batView=false,bowling=false,wicket=false
-let catching='',studio=location.hash==='#ball'
+let lowTake=false,catching='',studio=location.hash==='#ball'
 function tab(h,full=false,mode=''){
  replay=examples.includes(mode)?mode:''
  if(replay)mode='wicket'
@@ -77,6 +77,7 @@ function tab(h,full=false,mode=''){
  studio=mode==='ball'
  $('ball').setAttribute('aria-pressed',String(studio))
  catching=studio||batView||wicket?'':mode
+ $('takes').hidden=!catching
  for(const name of ['keeper','slip','bat','wicket'])$(name).setAttribute('aria-pressed',String(mode===name))
  tilt=studio||batView?0:.09;angle=batView?0:wicket?2.88:studio?Math.PI/2:h?1.27:mode?.12:full?1.32:-1.05;bowling=full;hideBowler()
  $('bowler').setAttribute('aria-pressed',String(full))
@@ -93,6 +94,11 @@ $('bowler').onclick=()=>tab(false,true)
 for(const name of ['keeper','slip','ball','bat','wicket'])$(name).onclick=()=>tab(false,false,name)
 for(const id of examples)$(id).onclick=()=>tab(false,false,id)
 $('still').onclick=()=>tab(false,false,'wicket')
+for(const id of ['waist','low'])$(id).onclick=()=>{
+ lowTake=id==='low'
+ for(const height of ['waist','low'])$(height).setAttribute('aria-pressed',String(height===id))
+ t=0;play(true)
+}
 $('hand').onclick=()=>tab(true)
 $('play').onclick=()=>play(!playing)
 $('rate').onclick=()=>{speed=speed===1?.25:speed*2;$('rate').textContent=speed+'×'}
@@ -144,13 +150,14 @@ function draw(now){
  }else if(catching){
   const x=catching==='keeper'?0:-1.7
   const u=smooth((t-.18)/.64),d=Math.max(2.42,1.66/camera.aspect)
-  const shot={...frames[contact],hit:{type:'nick'},x:x-.48*(1-u),y:.59+.41*Math.sin(u*Math.PI),z:1.7-8.57*u,vx:.616,vz:-11}
+  const shot=receive({...frames[contact],hit:{type:'nick'},x:x-.48*(1-u),y:.59+.41*Math.sin(u*Math.PI)-(lowTake?.49*u:0),z:1.7-8.7*u,vx:.607,vz:-11,grounded:false},(t-.82)*1.8)
   field(shot,t*2.45)
   ball.visible=u>.7
   ball.position.set(shot.x,shot.y,shot.z)
-  camera.position.set(x+d*Math.sin(angle)*Math.cos(tilt),.66+d*Math.sin(tilt),-7.15+d*Math.cos(angle)*Math.cos(tilt))
-  camera.lookAt(x,.66,-7.15)
-  $('phase').textContent=t<.18?'Ready':u<.91?'Tracking the edge':'Gather'
+  const focus=lowTake?.39:.66
+  camera.position.set(x+d*Math.sin(angle)*Math.cos(tilt),focus+d*Math.sin(tilt),-7.15+d*Math.cos(angle)*Math.cos(tilt))
+  camera.lookAt(x,focus,-7.15)
+  $('phase').textContent=t<.18?'Ready':u<.999?'Tracking the edge':t<.96?'Gather':'Held'
  }else if(bowling){
   const sec=t*3.1
   bowl(sec)

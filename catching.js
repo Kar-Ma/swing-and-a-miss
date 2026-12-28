@@ -1,7 +1,7 @@
 import {trousers} from './trousers.js'
 import {tailoredArm} from './tailoring.js'
 import * as T from 'three'
-import {group,mesh,box,orb,rod,vec,texture} from './world.js'
+import {group,mesh,orb,rod,vec,texture} from './world.js'
 import {form,line} from './form.js'
 import {rig,solve,point,orient} from './rig.js'
 import {smooth,mix,clamp} from './sim.js'
@@ -32,39 +32,39 @@ const dimples=texture(256,256,(c,w,h)=>{
 })
 const rubber=new T.MeshStandardMaterial({map:dimples,roughness:.78,bumpMap:dimples,bumpScale:.00025})
 function keeperGlove(wrist,s){
- const hand=group(wrist),fingers=group(hand,0,-.088,.002)
- hand.scale.set(s,1,1)
+ const hand=group(wrist),fingers=group(hand,0,-.093,0)
+ hand.scale.x=s
  const cuff=group(wrist.parent,0,-.262,0)
- form(cuff,ivory,[[-.035,.035,.034],[-.016,.052,.045],[.024,.058,.052],[.086,.072,.062],[.092,.07,.061],[.093,.036,.034]])
- for(const [y,r,d] of [[.003,.057,.051],[.078,.072,.063]]){
-  form(cuff,leather,[[y,r,d],[y+.009,r+.002,d+.002]])
+ // Flared gauntlet with a bound opening and reinforced wrist strap.
+ form(cuff,ivory,[[-.024,.039,.037],[.012,.052,.045],[.104,.068,.054],[.11,.066,.052],[.111,.036,.034]])
+ for(const [y,r,d,h] of [[.006,.052,.046,.017],[.095,.068,.055,.01]]){
+  form(cuff,leather,[[y,r,d],[y+h,r+.002,d+.002]])
  }
- // Continuous leather shell and a single cupped rubber face, with a
- // flexible fold across the knuckles instead of individual finger meshes.
- orb(wrist,ivory,0,0,0,.052,.047,.044)
- form(hand,ivory,[[-.124,0,0],[-.103,.064,.03],[-.074,.072,.036],[-.038,.064,.037],[.012,.046,.032],[.034,0,0]])
- form(hand,rubber,[[-.116,0,0,0,.021],[-.098,.066,.015,0,.02],[-.067,.07,.017,0,.02],[-.027,.058,.016,0,.022],[.012,.031,.009,0,.026],[.02,0,0,0,.028]])
- const cupRows=[[-.112,0,0,-.013,.028],[-.109,.031,.009,-.013,.026],[-.1,.051,.018,-.009,.02],[-.084,.064,.024,-.004,.012],[-.055,.071,.028,0,.004],[-.014,.072,.031,0,0],[.015,.067,.028,0,0],[.035,.051,.019,0,0],[.05,0,0,0,0]]
- form(fingers,ivory,cupRows)
- const face=form(fingers,rubber,cupRows.map(([y,w,d,x,z])=>[y,w*.975,d*.56,x,z+.016]))
- const vtx=face.geometry.attributes.position
- for(let i=0;i<vtx.count;i++)vtx.setZ(i,vtx.getZ(i)+.012*(vtx.getX(i)/.07)**2)
- face.geometry.computeVertexNormals()
- line(fingers,leather,[[.068,0,.008],[.063,-.077,.018],[.026,-.105,.035],[-.033,-.109,.036],[-.065,-.083,.022],[-.069,0,.009]],.003)
- const thumb=group(hand,-.045,-.031,.008)
- thumb.rotation.set(-.53,0,-.4)
- box(thumb,ivory,0,-.056,0,.054,.123,.054,.024)
- box(thumb,rubber,0,-.056,.022,.051,.12,.028,.013)
- // Web follows the index as the fingers cup the catch.
- const web=new T.BufferGeometry()
- const v=new T.Float32BufferAttribute([-.042,-.067,.014,-.086,-.119,.061,-.054,-.168,.02,-.044,-.087,.018],3)
- web.setAttribute('position',v);web.setIndex([0,1,3,3,1,2])
+ orb(wrist,ivory,0,0,0,.048,.045,.04)
+ form(hand,ivory,[[-.124,0,0],[-.105,.054,.023],[-.082,.064,.03],[-.04,.057,.032],[.012,.043,.031],[.025,0,0]])
+ // Rubber wraps across the heel and into four closed padded stalls.
+ form(hand,rubber,[[-.115,.05,.009,0,.021],[-.088,.063,.016,0,.018],[-.045,.056,.016,0,.02],[.004,.034,.01,0,.024],[.01,0,0,0,.022]])
+ for(let i=0;i<4;i++){
+  const x=(i-1.5)*.031,l=[.098,.105,.099,.085][i],z=i===0?.009:i===3?.007:0
+  const p=[[x,.021,.001],[x,-.021,.001],[x*1.04,-l*.66,.005+z],[x*1.05,-l*.94,.016+z],[x*1.04,-l,.021+z]]
+  digit(fingers,ivory,p,.019)
+  digit(fingers,rubber,p.map(([a,b,c])=>[a,b,c+.013]),.0165)
+  line(fingers,leather,[[x-.013,-l*.47,-.008],[x,-l*.49,-.013],[x+.013,-l*.47,-.008]],.0015)
+ }
+ const thumb=[[-.027,-.03,.004],[-.059,-.05,.014],[-.087,-.079,.037],[-.097,-.106,.054],[-.094,-.119,.061]]
+ digit(hand,ivory,thumb,.026)
+ digit(hand,rubber,thumb.map(([a,b,c])=>[a+.005,b,c+.019]),.021)
+ // Flexible T-web bridges the protected thumb and index finger.
+ const web=new T.BufferGeometry(),v=new T.Float32BufferAttribute(new Float32Array(12),3)
+ web.setAttribute('position',v);web.setIndex([0,1,2,0,2,3])
  mesh(hand,web,new T.MeshStandardMaterial({color:leather,side:T.DoubleSide}))
- const welt=rod(hand,ivory,[0,0,0],[0,1,0],.003)
- const start=vec(-.086,-.119,.061),up=vec(0,1,0)
+ const start=vec(-.094,-.111,.065),up=vec(0,1,0)
+ const welt=rod(hand,ivory,[0,0,0],[0,1,0],.004)
  function cup(){
-  const tip=vec(-.054,-.072,.014).applyQuaternion(fingers.quaternion).add(fingers.position)
-  v.setXYZ(2,...tip.toArray());v.needsUpdate=true;web.computeVertexNormals()
+  const tip=vec(-.05,-.077,.026).applyQuaternion(fingers.quaternion).add(fingers.position)
+  v.setXYZ(0,-.041,-.056,.022);v.setXYZ(1,...start.toArray())
+  v.setXYZ(2,...tip.toArray());v.setXYZ(3,-.041,-.1,.02)
+  v.needsUpdate=true;web.computeVertexNormals()
   welt.position.lerpVectors(start,tip,.5)
   welt.scale.y=start.distanceTo(tip)
   welt.quaternion.setFromUnitVectors(up,tip.sub(start).normalize())
@@ -75,6 +75,7 @@ function keeperGlove(wrist,s){
 function catchingHand(wrist,s,keeper){
  if(keeper)return keeperGlove(wrist,s)
  const hand=group(wrist),color=skin
+ orb(wrist,skin,0,0,0,.031,.029,.026)
  const size=.97
  hand.scale.set(s*size,size,size)
  // Local -Y runs from the wrist to the little finger, +Z faces the ball.
@@ -82,9 +83,9 @@ function catchingHand(wrist,s,keeper){
  orb(hand,color,-.026,-.049,.011,.022,.041,.018).rotation.z=-.42
  const fingers=group(hand,0,-.091,.002)
  for(let i=0;i<4;i++){
-  const x=(i-1.5)*.0215,l=[.078,.087,.081,.064][i],end=x*1.25
+  const x=(i-1.5)*.0215,l=[.078,.087,.081,.064][i],end=x*1.1
   const p=[[x,.015,0],[x*1.1,-.016,.002],[end,-l*.61,.013],[end*.97,-l*.89,.027],[end*.91,-l,.041]]
-  digit(fingers,color,p,.0102)
+  digit(fingers,color,p,.0108)
  }
  digit(hand,color,[[-.023,-.034,0],[-.048,-.055,.019],[-.066,-.078,.033],[-.072,-.099,.054],[-.067,-.112,.067]],.014)
  return {hand,fingers}
@@ -113,23 +114,30 @@ export function catcher(scene,x,{torso,head,shoe}){
  return (b,time)=>{
   const active=b.hit&&['nick','miss'].includes(b.hit.type)
   const progress=active?smooth((1.7-b.z)/8.5):0
-  const target=b.x+b.vx*Math.max(0,b.z+7)/Math.max(.001,Math.abs(b.vz))
-  const near=1-smooth((Math.abs(target-x)-.86)/.52)
-  let q=clamp(target-x,-1,1)*progress
+  const velocity=b.roll||b
+  const target=b.takeX??(b.x+velocity.vx*Math.max(0,b.z+7)/Math.max(.001,Math.abs(velocity.vz)))
+  // Only the receiving pair of hands commits. The others cover the line.
+  const receiver=Math.abs(target)<1.02?keeper:Math.abs(target)<1.9?x===-1.7:x===-3.35
+  const take=active&&receiver&&Math.abs(target)<1.9
+  const near=take?1:.06
+  const q=clamp(target-x,-1.05,1.05)*progress*near
   const load=smooth((15+x*.38-b.z)/12)*(1-progress)
   const ready=1-progress
   const settle=Math.sin(time*3.1+x*1.27)*.008*ready
   const shift=Math.sin(time*2.15+x)*.016*ready
   const bounce=b.bounce?Math.sin(Math.PI*clamp((5-b.z)/4))*ready:0
-  const high=clamp((b.y-.48)/.54)*progress*near
-  const low=clamp((.44-b.y)/.4)*progress*near
-  const close=active?smooth((-b.z-6.2)/.72)*clamp(1.6-Math.abs(target-x)):0
-  q*=.13+.87*near
-  g.position.set(x+q*.69,0,-7.42)
-  waist.position.set(.058*q+shift,(keeper?.651:.709)+settle+.027*bounce-.061*load+.152*high-.165*low,-.063)
-  chest.rotation.set(.68+.09*load-.21*high,-.081*x+.13*q,-.19*q-shift*.9,'YXZ')
-  orient(neck,rotation(.04+.09*load-.16*high,Math.atan2(b.x-g.position.x,Math.max(1.4,b.z+7.4)),0))
-  for(const {s,hip,knee,ankle,shoulder,elbow,wrist,guard,hand,fingers,cup,dress} of arms){
+  const reach=progress*near
+  const close=take&&!b.grounded?(b.gather||0):0
+  const short=b.roll?smooth((b.age-b.roll.age)/.12):0
+  const height=mix((keeper?.44:.51)+settle+.034*bounce-.068*load,b.y,reach)+.13*short*reach
+  const scoop=smooth((.21-height)/.155)
+  const high=smooth((height-.53)/.4)
+  const low=smooth((.46-height)/.38)
+  g.position.set(x+q*.87,0,-7.42)
+  waist.position.set(.058*q+shift,(keeper?.651:.709)+settle+.027*bounce-.061*load+.15*high-(keeper?.201:.259)*low-.044*scoop,-.063+.06*scoop)
+  chest.rotation.set(.68+.09*load-.21*high+.32*low+.2*scoop,-.081*x*(1-reach)+.07*q,-.12*q-shift*.9,'YXZ')
+  orient(neck,rotation(.04+.09*load-.16*high+.47*low+.18*scoop,Math.atan2(b.x-g.position.x,Math.max(1.4,b.z+7.4)),0))
+  for(const {s,hip,knee,ankle,shoulder,elbow,wrist,guard,fingers,cup,dress} of arms){
    const foot=vec(.316*s-.108*q,.098,-.006+s*.03).add(g.position)
    solve(hip,knee,ankle,foot,vec(.71*s,0,1))
    orient(ankle,rotation(0,.37*s,0))
@@ -137,10 +145,15 @@ export function catcher(scene,x,{torso,head,shoe}){
     const up=point(knee).sub(point(ankle)).normalize()
     orient(guard,new T.Quaternion().setFromUnitVectors(vec(0,1,0),up).multiply(rotation(0,s*.14,0)))
    }
-   const targetWrist=vec(s*((keeper?.168:.142)-.023*close)+q*.32,mix((keeper?.574:.657)+settle+.042*bounce-.069*load,clamp(b.y+.099,.224,1.1),progress*near),.488+.065*progress-.018*close).add(g.position)
-   solve(shoulder,elbow,wrist,targetWrist,vec(s*.77,-.32,-1))
-   orient(wrist,rotation(-.29+high*.69,-s*(.26+.26*close),-s*(.36+.14*progress)))
-   fingers.rotation.x=-.19-.67*close
+   // Anchor a point on the palm to the ball, then solve back to the elbow.
+   // For a grass-height chance the hands flatten under it, palms up.
+   const turn=rotation(-.82-.51*low+.24*high,-s*(.46+.20*close),-s*(.87-.46*low+.22*high))
+   const gap=(keeper?.069:.054)+.006*low+.032*(1-reach)-.023*close
+   const pocket=vec(s*gap+q*.13+shift,height-.029+.014*high,.59-.07*reach-.113*close).add(g.position)
+   const targetWrist=pocket.sub(vec(0,keeper?-.11:-.095,keeper?.04:.028).applyQuaternion(turn))
+   solve(shoulder,elbow,wrist,targetWrist,vec(s*(.89-.94*low),-.58,-.8+1.57*low))
+   orient(wrist,turn)
+   fingers.rotation.x=-.11-.54*close
    dress()
    cup?.()
   }

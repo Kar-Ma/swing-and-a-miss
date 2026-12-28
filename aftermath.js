@@ -46,10 +46,17 @@ export function wicketPose(t,x=0,height=.45){
 }
 
 // Keep the seam on a world-space ball once the bat has changed its direction.
+export const collecting=b=>b.hit?.type==='miss'
+export function receive(b,hold){
+ if(b.grounded||(!collecting(b)&&b.hit?.type!=='nick')||Math.abs(b.x)>1.9||b.z> -6.4)return b
+ // Slow into the palms, then let the arms absorb the remaining travel.
+ const gather=smooth(hold/.27)
+ return {...b,gather,takeX:b.x+b.vx*Math.max(0,b.z+7)/-b.vz,y:b.y+.067*gather,z:b.z+.13*smooth((-6.4-b.z)/.6)-.113*gather}
+}
 export function afterContact(b,flying){
  const wood=broken(b)
  wicketPose(wood?b.age:0,b.hit?.stumpX??b.hit?.x,b.hit?.stumpY??b.hit?.y)
- ball.visible=flying&&(wood||edged(b))
+ ball.visible=flying&&(wood||edged(b)||collecting(b))
  if(!ball.visible)return
  ball.position.set(b.x,Math.max(.041,b.y),b.z)
  ball.rotation.set(-.12,b.seam*.01745,-b.seam*.018)

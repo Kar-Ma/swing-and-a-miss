@@ -3,7 +3,7 @@ import {impact as pitchContact} from './impact.js'
 import {duration,steps,actionTime,approach,depart,hideBowler} from './bowler.js'
 import {scene,camera,renderer,vec,lightPitch} from './world.js'
 import {pose,field} from './people.js'
-import {broken,edged,afterContact,followEdge,wicketCamera} from './aftermath.js'
+import {broken,edged,collecting,receive,afterContact,followEdge,wicketCamera} from './aftermath.js'
 import {foreground} from './ball.js'
 import {runUp,hush,silence} from './radio.js'
 import {review,wicket} from "./booth.js"
@@ -107,21 +107,17 @@ function frame(now){
   if(b.hit){
    const f=smooth(b.age/.125)
    aim.set(b.x+clamp(b.vx*.15,-.5,.5)*f,b.y+.095,b.z-1)
-   if(edged(b))followEdge(camera,aim,b,ratio)
+   if(edged(b)||collecting(b))followEdge(camera,aim,receive(b,hold),ratio)
    else if(broken(b))wicketCamera(camera,aim,b,ratio)
-   else if(impact==='miss'){
-    const wicketPass=smooth((1.45-b.z)/1.15)*(1-smooth(-b.z/.7))
-    camera.position.x-=wicketPass*.18
-    aim.x-=wicketPass*.10
-   }else{
+   else{
     camera.position.z+=f*.63;camera.position.y+=f*.15
     aim.set(b.x*.36,.51,Math.min(b.z-.4,0))
    }
   }
   if(b.end){
+   if(!hold&&['keeper','slip','miss','leave'].includes(b.end))strike(162,.23,.7)
    hold+=dt
-   if(hold>=((broken(b)||edged(b)) ? .32 : 0)){
-    if(['keeper','slip','miss'].includes(b.end))strike(162,.23,.7)
+   if(hold>=((broken(b)||edged(b)||collecting(b)) ? .32 : 0)){
     end()
    }
   }
@@ -129,17 +125,18 @@ function frame(now){
  if(state==='end'){
   camera.position.set(-1.45,.75,5.24);aim.set(0,1.25,1.15)
  }
- afterContact(b,state==='flight')
+ const visual=receive(b,Math.max(0,hold-dt))
+ afterContact(visual,state==='flight')
  $('readout').hidden=$('hint').hidden=state==='run'||!!b.bounce
  $('angle').textContent=Math.abs(b.seam)<.45?'Upright':Math.abs(b.seam).toFixed(0)+'° '+(b.seam<0?'out':'in')
  $('rpm').textContent=Math.round(Math.abs(b.rps)*60)+' rpm'
  bed(state==='flight'&&!b.hit?.7+Math.abs(b.rps)*.024:state==='run'?.22:0,state==='end'&&wicket(b.end)?Math.max(0,1-clock*.28):0)
- pitchContact(b,state==='flight');pose(b,time);field(b,time);if(state!=='run')camera.lookAt(aim)
+ pitchContact(b,state==='flight');pose(b,time);field(visual,time);if(state!=='run')camera.lookAt(aim)
  const separating=state==='flight'&&clock<.125
  if(separating)depart(camera,b,clock,ratio)
  else if(state!=='run')hideBowler()
  lightPitch(state==='run'?Math.min(29,camera.position.z-1.6):state==='flight'?Math.max(0,b.z-1.6):0)
- renderer.clear();renderer.render(scene,camera);if(!separating&&state!=='run'&&!edged(b)&&!broken(b))foreground(renderer,b,ratio,state,time,state==='flight'?smooth((clock-.125)/.52):1)
+ renderer.clear();renderer.render(scene,camera);if(!separating&&state!=='run'&&!edged(b)&&!collecting(b)&&!broken(b))foreground(renderer,b,ratio,state,time,state==='flight'?smooth((clock-.125)/.52):1)
  requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)
