@@ -47,6 +47,10 @@ The [MCC Laws of Cricket](https://www.lords.org/getmedia/a4ef9f77-2a25-4f5b-a286
 
 The six rows span about 14 mm including the thread. This is a deliberate exaggeration for the flight camera. The circular stamp sits on the spin axis. The keeper has a stylised continuous catching cup with a separate thumb, based on the [cupped glove profile](https://www.networldsports.co.uk/cricket/wicket-keeping-equipment/fortress-original-black-wicket-keeper-gloves.html).
 
-The bat uses the [GM 555 profile dimensions](https://gmcricket.in/diamond-555-english-willow-cricket-bat.html) and a two-handed grip informed by [Engadine Dragons coaching guidance](https://www.engadinedragonscc.org.au/cricket/coaching-for-batting/). The 555 mm blade and 295 mm handle share one coordinate system with the gripping gloves. The wrist targets in rig-test.js are independent checks of the attachment points.
+The two-handed grip follows [Engadine Dragons coaching guidance](https://www.engadinedragonscc.org.au/cricket/coaching-for-batting/). The wrist targets in rig-test.js independently check the attachment points.
+
+### XI Pro bat
+
+The [Kookaburra Prism 4.1 Hero](https://www.kookaburrasport.co.uk/kookaburra-prism-41-hero-cricket-bat) informed the square toe, shallow scallops, oval handle and 857 mm overall length. The 540 mm blade peaks at a 65 mm spine and 37 mm edges, 205 mm above the toe. The [Gray-Nicolls range](https://www.gray-nicolls.co.uk/blogs/the-game/new-gray-nicolls-2026-range-reveal-first-look) informed the use of contrasting decals. The XI lettering, lime and graphite graphics, grip, willow grain and geometry are original. No external bat assets are included.
 
 [Cricket (Sport) by OroborosNZ on Freesound](https://freesound.org/people/OroborosNZ/sounds/141250/) is [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The offline mix uses mono 24 kHz excerpts starting at 418.2, 177.75 and 452.2 seconds with 1.2-second crossfades. The five-second reaction starts at 345.08 seconds and fades under the commentary.

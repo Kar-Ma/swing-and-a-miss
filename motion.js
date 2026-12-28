@@ -3,6 +3,30 @@ import {scene,camera,renderer,lightPitch} from './world.js'
 import {pose,field} from './people.js'
 import {delivery,tick,smooth,clamp} from './sim.js'
 import {matchBall,turntable} from './ball.js'
+import * as T from 'three'
+import {matchBat} from './bat.js'
+const showroom=new T.Scene(),lens=new T.OrthographicCamera(-1,1,1,-1,.01,6)
+const key=new T.DirectionalLight(0xfff6eb,2.15)
+key.position.set(-2,3,4)
+showroom.add(key,new T.HemisphereLight(0xf0f6ff,0xffe6c6,1.52))
+const bats=[0,Math.PI/2,Math.PI].map(yaw=>{
+ const pivot=new T.Group()
+ showroom.add(pivot)
+ matchBat(pivot).position.y=.2955
+ return {pivot,yaw}
+})
+function displayBats(){
+ const span=Math.max(.69,.32/camera.aspect)
+ lens.left=-(lens.right=span*camera.aspect)
+ lens.bottom=-(lens.top=span)
+ lens.position.z=2;lens.updateProjectionMatrix()
+ showroom.environment=scene.environment;showroom.environmentIntensity=.22
+ for(const [i,{pivot,yaw}] of bats.entries()){
+  pivot.position.x=(i-1)*Math.min(.29,lens.right*.62)
+  pivot.rotation.set(tilt,yaw+angle+t*2*Math.PI,0,'XYZ')
+ }
+ renderer.setClearColor(0x10232b);renderer.clear();renderer.render(showroom,lens)
+}
 const $=id=>document.getElementById(id)
 const ball=matchBall();scene.add(ball)
 const frames=[],b=delivery()
@@ -13,27 +37,28 @@ while(!b.end){
 }
 const pitch=frames.findIndex(f=>f.bounce),contact=frames.findIndex(f=>f.hit)
 let hand=false,t=.05,angle=-1.05,playing=true,speed=.5,tilt=.09,pointer=null
-let bowling=false,wicket=false
+let batView=false,bowling=false,wicket=false
 let catching='',studio=location.hash==='#ball'
 function tab(h,full=false,mode=''){
+ batView=mode==='bat'
  wicket=mode==='wicket'
  studio=mode==='ball'
  $('ball').setAttribute('aria-pressed',String(studio))
- catching=studio||wicket?'':mode
- for(const name of ['keeper','slip','wicket'])$(name).setAttribute('aria-pressed',String(mode===name))
- tilt=studio?0:.09;angle=wicket?2.88:studio?Math.PI/2:h?1.27:mode?.12:full?1.32:-1.05;bowling=full;hideBowler()
+ catching=studio||batView||wicket?'':mode
+ for(const name of ['keeper','slip','bat','wicket'])$(name).setAttribute('aria-pressed',String(mode===name))
+ tilt=studio||batView?0:.09;angle=batView?0:wicket?2.88:studio?Math.PI/2:h?1.27:mode?.12:full?1.32:-1.05;bowling=full;hideBowler()
  $('bowler').setAttribute('aria-pressed',String(full))
 
  hand=h;t=0;play(true);size()
  $('batter').setAttribute('aria-pressed',String(!h&&!full&&!mode))
  $('hand').setAttribute('aria-pressed',String(h))
- $('hint').textContent=wicket?'Drag to orbit the stumps':studio?'Drag to rotate the ball':mode?'Drag to orbit the '+(mode==='slip'?'fielder':'keeper'):full?'Drag to orbit the bowler':h?'Drag to orbit the release':'Drag to orbit the batter'
+ $('hint').textContent=batView?'Drag to rotate the bat':wicket?'Drag to orbit the stumps':studio?'Drag to rotate the ball':mode?'Drag to orbit the '+(mode==='slip'?'fielder':'keeper'):full?'Drag to orbit the bowler':h?'Drag to orbit the release':'Drag to orbit the batter'
  renderer.domElement.style.cursor=h?'default':'grab'
 }
 function play(p){playing=p;$('play').textContent=p?'Pause':'Play'}
 $('batter').onclick=()=>tab(false)
 $('bowler').onclick=()=>tab(false,true)
-for(const name of ['keeper','slip','ball','wicket'])$(name).onclick=()=>tab(false,false,name)
+for(const name of ['keeper','slip','ball','bat','wicket'])$(name).onclick=()=>tab(false,false,name)
 $('hand').onclick=()=>tab(true)
 $('play').onclick=()=>play(!playing)
 $('rate').onclick=()=>{speed=speed===1?.25:speed*2;$('rate').textContent=speed+'×'}
@@ -49,11 +74,22 @@ function size(){
 }
 window.onresize=size;size()
 let before=0
-if(['ball','keeper','slip','wicket'].includes(location.hash.slice(1)))tab(false,false,location.hash.slice(1))
+function openStudy(){
+ const mode=location.hash.slice(1)
+ if(['ball','keeper','slip','bat','wicket'].includes(mode))tab(false,false,mode)
+ else if(!mode)tab(false)
+}
+window.addEventListener('hashchange',openStudy)
+if(location.hash)openStudy()
 function draw(now){
- if(playing)t=(t+Math.min(60,now-before)*.001*speed/(studio||wicket?8:catching?2.45:bowling?3.1:hand?1.18:4.7))%1
+ if(playing)t=(t+Math.min(60,now-before)*.001*speed/(batView?14:studio||wicket?8:catching?2.45:bowling?3.1:hand?1.18:4.7))%1
  before=now
  $('scrub').value=Math.round(t*1000)
+ if(batView){
+  $('phase').textContent='XI Pro'
+  displayBats()
+  requestAnimationFrame(draw);return
+ }
  if(studio){
   $('phase').textContent='Match ball'
   turntable(renderer,camera.aspect,2*Math.PI*t,angle,tilt)

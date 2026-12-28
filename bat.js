@@ -1,60 +1,138 @@
 import * as T from 'three'
-import {group,mesh,rod,orb,box,texture,rand} from './world.js'
+import {group,mesh,rod,orb,box,texture} from './world.js'
 import {line} from './form.js'
 
-// The pose origin stays fixed relative to the toe and the collision plane.
-// Short handle, 555 mm blade and a 295 mm grip including the end cap.
+// Keep the toe, contact plane and both wrist targets fixed.
 export const gripY=side=>side===1?.061:-.037
-export function makeBat(player){
- const bat=group(player)
- const willow=texture(512,2048,(c,w,h)=>{
-  c.fillStyle='#f2d6a5';c.fillRect(0,0,w,h)
-  for(let i=0;i<180;i++){
-   c.fillStyle=rand()<.52?'#bc6b2910':'#fffedb28';c.fillRect(rand()*w,0,rand()*3,h)
-  }
-  for(let i=0;i<10;i++){
-   const x=12+52*i+rand()*12
-   c.fillStyle='#a95d283a';c.fillRect(x,0,2,h)
-   c.fillStyle='#fff9e264';c.fillRect(x+3,0,4,h)
-  }
-  // Splice and small face decal. Edges and the back stay bare.
-  function chevron(y,depth,color){
-   c.fillStyle=color;c.beginPath();c.moveTo(54,y);c.lineTo(458,y);c.lineTo(458,y+depth)
-   c.lineTo(256,y+depth+94);c.lineTo(54,y+depth);c.fill()
-  }
-  c.fillStyle='#bd8549';c.beginPath();c.moveTo(185,0);c.lineTo(327,0);c.lineTo(256,584);c.fill()
-  chevron(204,376,'#b08a4a');chevron(195,350,'#1b393b')
-  c.fillStyle='#ffdf95';c.textAlign='center';c.font='bold 225px Georgia';c.fillText('XI',256,486)
- })
- const pos=[],uv=[],ix=[],N=64
- // Height from toe, half width, edge thickness and spine depth in mm.
- const rows=[[0,37,15,16],[2,46,19,21],[7,51,22,25],[16,53,24,29],[48,53.7,28,38],[115,53.8,34,56],[195,53.8,37,63],[270,53.8,36,61],[390,53.8,30,51],[475,53.8,22,44],[504,53.5,19,40],[519,52,18,38],[530,47,18,37],[540,35,20,35],[548,23,24,33],[555,15,28,30]]
+const graphite='#101e2b',volt='#c2fb29',ice='#f6faf3'
+function graphics(c,back){
+ c.save()
+ c.translate(back?1280:0,0)
+ const poly=(color,...points)=>{
+  c.fillStyle=color;c.beginPath()
+  for(let i=0;i<points.length;i+=2)c.lineTo(points[i],points[i+1])
+  c.closePath();c.fill()
+ }
+ const silver=c.createLinearGradient(0,0,510,190)
+ for(const [x,col] of [[0,'#728690'],[.32,'#f1ffff'],[.59,'#889aa6'],[1,'#fbfff4']])silver.addColorStop(x,col)
+ poly('#c59560',176,0,336,0,256,610)
+ poly('#ebc893',182,0,330,0,256,571)
+ const end=back?1230:794
+ poly(volt,28,185,484,138,484,end-237,28,end+34)
+ poly(graphite,28,156,484,112,484,end-281,28,end)
+ poly('#294058',28,159,430,119,28,393)
+ poly('#354e62',484,272,484,end-284,28,end-6)
+ poly(volt,28,156,296,130,28,249)
+ poly(silver,484,115,484,178,181,235)
+ if(back){
+  poly('#101e2b',28,612,484,399,484,555,28,1083)
+  poly(volt,28,888,484,535,484,581,28,1032)
+  poly(silver,28,752,327,589,28,843)
+  for(let i=0;i<7;i++)poly(ice,323+i*20,869-i*12,332+i*20,864-i*12,350+i*20,803-i*12,341+i*20,808-i*12)
+ }else{
+  poly(silver,28,616,300,514,28,736)
+  poly(graphite,28,837,308,670,28,868)
+ }
+ // Custom slashed XI monogram, mirrored in style across the two faces.
+ c.save();c.translate(88,back?292:271);c.transform(1,-.12,-.16,1,29,0)
+ poly(ice,0,0,84,0,240,265,154,265)
+ poly(ice,159,0,245,0,82,265,-5,265)
+ poly(volt,274,0,352,0,352,265,274,265)
+ c.restore()
+ if(back){
+  poly(graphite,39,2080,473,1835,473,2300,39,2300)
+  poly(volt,39,2108,473,1858,473,1897,39,2147)
+  c.font='italic 900 60px Arial';c.fillStyle=ice;c.fillText('XI   /   PRO',103,2236)
+ }else{
+  c.fillStyle=graphite;c.font='italic 900 44px Arial';c.fillText('P R O',318,699)
+ }
+ c.restore()
+}
+const willow=texture(2560,2560,(c,w,h)=>{
+ let seed=1793
+ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+ c.fillStyle='#f4dbae';c.fillRect(0,0,w,h)
+ for(let i=0;i<1200;i++){
+  const x=rand()*w
+  c.strokeStyle=rand()<.52?'#bc6b2910':'#fffedb30';c.lineWidth=rand()*4
+  c.beginPath();c.moveTo(x,0);c.quadraticCurveTo(x+7,h*.6,x-4,h);c.stroke()
+ }
+ for(let i=0;i<50;i++){
+  const x=14+51*i+rand()*12
+  c.fillStyle='#a95d285a';c.fillRect(x,0,3,h)
+  c.fillStyle='#fff9e26a';c.fillRect(x+3,0,5,h)
+ }
+ graphics(c,false);graphics(c,true)
+ c.fillStyle=graphite;c.fillRect(0,h-34,w,34)
+ c.fillStyle=volt;c.fillRect(0,h-38,w,5)
+})
+willow.wrapS=T.RepeatWrapping
+function blade(){
+ const pos=[],uv=[],ix=[]
+ // Millimetres from toe, half width, edge thickness and spine depth.
+ const rows=[[0,47,19,21],[2,51,21,24],[7,53,23,26],[18,53.8,24,28],[55,53.8,27,36],[107,53.8,32,51],[157,53.8,36,61],[205,53.8,37,65],[260,53.8,36,63],[345,53.8,33,57],[431,53.8,27,48],[480,53.8,22,44],[501,53.8,20,42],[511,52,19,40],[518,46,19,39],[530,24,23,35],[535,18,26,32],[540,15,29,30]]
+ // Independent face and spine UV islands joined by rounded bare edges.
+ const ring=[]
+ for(let i=0;i<=32;i++)ring.push([i/16-1,0,i/32])
+ for(let i=1;i<8;i++)ring.push([1,i/8,1+1.5*i/8])
+ for(let i=0;i<=32;i++)ring.push([1-i/16,1,2.5+i/32])
+ for(let i=1;i<=8;i++)ring.push([-1,1-i/8,3.5+1.5*i/8])
+ const N=ring.length
  for(const [j,[y,w,edge,depth]] of rows.entries()){
-  for(let i=0;i<=N;i++){
-   const a=2*Math.PI*i/N,s=Math.sin(a),c=Math.cos(a)
-   const x=Math.sign(s)*Math.abs(s)**.42
-   const face=15+5*Math.sin(Math.PI*y/555)
-   const z=face-edge*.5+Math.sign(c)*Math.abs(c)**.44*edge*.5-(c<0?(depth-edge)*(1-Math.abs(x)**1.25):1.6*x*x)
-   pos.push(x*w/1000,(y-724)/1000,z/1000)
-   uv.push(c>.62?.5+x*.5:.01,y/555)
-   const k=j*(N+1)+i
-   if(i<N&&j)ix.push(k-N-1,k-N,k,k-N,k+1,k)
+  const face=15+5*Math.sin(Math.PI*y/540)
+  for(const [i,[s,f,u]] of ring.entries()){
+   const x=s*(w-3.5+3.5*Math.sin(f*Math.PI))
+   const ridge=(1-Math.abs(s))**1.48
+   const z=face-1.6*s*s-(edge-1.6)*f-(depth-edge)*ridge*f
+   pos.push(x/1000,(y-724)/1000,z/1000)
+   uv.push(u/5,y/540)
+   const k=j*N+i
+   if(i<N-1&&j)ix.push(k-N,k-N+1,k,k-N+1,k+1,k)
   }
  }
- for(let i=1;i<N-1;i++){
-  const k=(rows.length-1)*(N+1)
-  ix.push(0,i+1,i,k,k+i,k+i+1)
+ // Separate end grain avoids blending the toe guard into the willow
+ // and keeps the face normals independent from the flat end caps.
+ for(const top of [false,true]){
+  const offset=top?(rows.length-1)*N:0,cap=pos.length/3
+  pos.push(0,top?-.184:-.724,0)
+  uv.push(.4,top?.999:.003)
+  for(let i=0;i<N;i++){
+   const k=3*(offset+i)
+   pos.push(pos[k],pos[k+1],pos[k+2])
+   uv.push(.4,top?.999:.003)
+   if(i)ix.push(cap,cap+i+(top?0:1),cap+i+(top?1:0))
+  }
  }
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
  geo.setIndex(ix);geo.computeVertexNormals()
- mesh(bat,geo,new T.MeshStandardMaterial({map:willow,roughness:.6}))
+ return geo
+}
+const wood=blade(),finish=new T.MeshStandardMaterial({map:willow,roughness:.48})
+const gripMap=texture(384,1024,(c,w,h)=>{
+ c.fillStyle=graphite;c.fillRect(0,0,w,h)
+ for(let y=-20;y<h;y+=17){
+  c.strokeStyle=y>815&&y<995?volt:'#566674';c.lineWidth=y>815&&y<995?12:5
+  c.beginPath()
+  for(let x=0;x<=w;x+=32)c.lineTo(x,y+(x%64?12:0))
+  c.stroke()
+ }
+})
+const rubber=new T.MeshStandardMaterial({map:gripMap,bumpMap:gripMap,bumpScale:.0011,roughness:.86})
+export function matchBat(parent){
+ const bat=group(parent)
+ mesh(bat,wood,finish)
+ rod(bat,0xe3bd81,[0,-.196,0],[0,-.168,0],.015,.014,32)
+ const grip=mesh(bat,new T.CylinderGeometry(.016,.015,.298,40),rubber,0,-.023,0)
+ grip.scale.z=1.1
+ rod(bat,0xc2fb29,[0,.121,0],[0,.126,0],.018,.02,32)
+ rod(bat,0x101e2b,[0,.126,0],[0,.133,0],.02,.019,32)
+ return bat
+}
+export function makeBat(player){
+ const bat=matchBat(player)
  const ink=0x193437,cream=0xfffaeb
- rod(bat,0xce995a,[0,-.183,0],[0,-.144,0],.016,.014,24)
- rod(bat,ink,[0,-.151,0],[0,.12,0],.015,.016,24)
- rod(bat,ink,[0,.118,0],[0,.126,0],.02,.019,24)
- for(let i=0;i<11;i++)rod(bat,i===1?0xe0bb74:0x355456,[0,-.149+i*.005,0],[0,-.147+i*.005,0],.0156,.0156,24)
  for(const side of [-1,1]){
   const h=group(bat,0,gripY(side),0)
   h.rotation.y=side*.51
