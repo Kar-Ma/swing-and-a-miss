@@ -1,4 +1,5 @@
-import {tailoredArm,cotton,tunic} from './tailoring.js'
+import {trousers} from './trousers.js'
+import {tailoredArm,tunic} from './tailoring.js'
 import {equipment} from './kit.js'
 import {scene,orb,group,rod,box,vec,mesh} from './world.js'
 import * as T from 'three'
@@ -86,7 +87,6 @@ const kit=torso(player)
 const blouse=kit.children[0]
 body.skin(blouse,p=>p.y<.153?blend(pelvis,lumbar,p.y-.093,.058):blend(lumbar,chest,p.y-.212,.059))
 chest.add(kit);kit.position.y=-.236
-const hips=orb(pelvis,shirt,0,-.015,0,.159,.124,.172)
 const arms=[],legs=[]
 for(const side of [-1,1]){
  const front=side===1,prefix=front?'Lead':'Trail'
@@ -102,12 +102,6 @@ for(const side of [-1,1]){
  rod(elbow,white,[0,-.247,0],[0,-.299,0],.04,.038)
  rod(elbow,blue,[0,-.255,0],[0,-.261,0],.041)
  orb(wrist,white,0,0,0,.045,.045,.05)
- const trousers=[
-  [-.065,.043],[-.022,.107,.116],[.036,.111,.126],[.073,.115,.129],[.098,.108,.122],[.13,.112,.127],[.21,.103,.119],[.26,.092,.102],[.284,.099,.111],[.299,.094,.1],[.313,.097,.106],[.337,.086,.093],[.378,.09,.097],[.4,.091,.092],[.43,.092],[.445,.091],[.46,.093],[.48,.085],[.505,.094],[.514,.089],[.55,.091],[.61,.086],[.72,.071],[.792,.074],[.835,.068],[.864,.062]
- ]
- const start=point(hip)
- const pants=form(player,cotton,trousers.map(([t,r,d=r])=>[start.y-t,r,d,start.x,start.z]).reverse(),.031)
- body.skin(pants,p=>blend(hip,knee,start.y-p.y-.438,.079))
  const boot=group(ankle,0,-.094,0);shoe(boot,0,0)
  for(const x of [-.04,0,.04])orb(toe,0x353a40,x,-.011,-.012,.009,.006,.009)
  const guard=group(ankle);pad(guard,0,.088);guard.children[0].position.y-=.094
@@ -115,6 +109,7 @@ for(const side of [-1,1]){
  arms.push({clav,arm,elbow,wrist,side,dress})
 }
 body.bind()
+const fitLegs=trousers(pelvis,legs)
 import {makeBat,gripY} from './bat.js'
 const bat=makeBat(player)
 const rotations=(x,y,z)=>new T.Quaternion().setFromEuler(new T.Euler(x,y,z,'YXZ'))
@@ -154,6 +149,7 @@ export function pose(b,time=0){
   const padTilt=point(knee).sub(foot)
   orient(guard,new T.Quaternion().setFromUnitVectors(vec(0,1,0),padTilt.normalize()).multiply(rotations(0,front?.07:-.38,0)))
  }
+ fitLegs()
  for(const {clav,arm,elbow,wrist,side,dress} of arms){
   // Let the shoulder blades move before the elbows. Wrists aim for the
   // backs of the respective gloves, not the centre of the willow.

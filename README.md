@@ -56,6 +56,7 @@ The Git repository tracks source, audio, dependency lockfile, tests and export s
 - match-day-kit refines player proportions, encloses the keeper gloves, centres the XI stamp on new leather and seats turned bails in grooved wooden stumps. Select Wicket in Motion study.html to inspect them.
 - seam-and-sound moves the stamp onto the seam axis, widens the stitching, reshapes the willow and gloves and adds a real T20 crowd.
 - tailored-kit adds shoulder and elbow deformation, shaped cuffs and folds over the waistband. The bowler’s shirt follows the raised arm while staying tucked. Run node pose-check.js sample to save all joint transforms at 41 poses in ../../work/sample.json for comparison across builds.
+- trouser-fit joins the seat and legs in a continuous mesh. Knee sections follow a tangent arc between the existing thigh and shin directions. Fabric folds respond to hip lift and knee flexion. The comparison viewer pairs seven frames with tailored-kit.
 
 The private [GitHub repository](https://github.com/Kar-Ma/swing-and-a-miss) preserves the source and checkpoint tags. Download both standalone files from [Releases](https://github.com/Kar-Ma/swing-and-a-miss/releases). The Motion study file opens directly in the ball view if its URL ends in `#ball`.
 

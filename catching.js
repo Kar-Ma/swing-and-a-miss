@@ -1,11 +1,12 @@
-import {tailoredArm,cotton} from './tailoring.js'
+import {trousers} from './trousers.js'
+import {tailoredArm} from './tailoring.js'
 import * as T from 'three'
 import {group,mesh,box,orb,rod,vec,texture} from './world.js'
 import {form,line} from './form.js'
-import {rig,solve,point,orient,blend} from './rig.js'
+import {rig,solve,point,orient} from './rig.js'
 import {smooth,mix,clamp} from './sim.js'
 
-const ivory=0xfffaeb,ink=0x20323b,leather=0x235248,skin=0x995134
+const ivory=0xfffaeb,leather=0x235248,skin=0x995134
 // Taper along a bent centreline, rounding the tip and blending into the palm.
 function digit(parent,color,points,r){
  const path=new T.CatmullRomCurve3(points.map(p=>vec(...p)))
@@ -93,17 +94,10 @@ export function catcher(scene,x,{torso,head,shoe}){
  const keeper=x===0,g=group(scene),body=rig(g),arms=[]
  const waist=body.bone(g,'Pelvis'),chest=body.bone(waist,'Spine'),neck=body.bone(chest,'Head',0,.52,.039)
  torso(chest);head(neck,keeper,keeper?1:x<-2?2:0)
- orb(waist,ivory,0,0,0,.172,.127,.144)
- function trousers(a,b,length,rows){
-  const start=point(a)
-  const pants=form(g,cotton,rows.map(([t,r,d=r])=>[start.y-t,r*.94,d*.96,start.x,start.z]).reverse(),.031,24)
-  body.skin(pants,v=>blend(a,b,start.y-v.y-length,.062))
- }
  for(const s of [-1,1]){
   const shoulder=body.bone(chest,'Shoulder'+s,.175*s,.331),elbow=body.bone(shoulder,'Elbow'+s,0,-.313),wrist=body.bone(elbow,'Wrist'+s,0,-.262)
   const dress=tailoredArm(shoulder,elbow,wrist,skin,s)
   const hip=body.bone(waist,'Hip'+s,.093*s,0),knee=body.bone(hip,'Knee'+s,0,-.442),ankle=body.bone(knee,'Ankle'+s,0,-.428)
-  trousers(hip,knee,.442,[[-.08,.04],[-.037,.103,.119],[.051,.111,.123],[.13,.11,.115],[.25,.098],[.34,.09],[.39,.093],[.428,.095],[.465,.088],[.49,.082],[.536,.092],[.59,.086],[.7,.074],[.79,.069],[.823,.074],[.86,.066],[.88,.063]])
   const boot=group(ankle,0,-.098,0);shoe(boot,0,0);boot.children[0].rotation.y=0
   const guard=keeper?group(ankle):null
   if(keeper){
@@ -114,6 +108,7 @@ export function catcher(scene,x,{torso,head,shoe}){
   arms.push({s,shoulder,elbow,wrist,hip,knee,ankle,guard,dress,...catchingHand(wrist,s,keeper)})
  }
  body.bind()
+ const fitLegs=trousers(waist,arms,20)
  const rotation=(a,b,c)=>new T.Quaternion().setFromEuler(new T.Euler(a,b,c,'YXZ'))
  return (b,time)=>{
   const active=b.hit&&['nick','miss'].includes(b.hit.type)
@@ -149,5 +144,6 @@ export function catcher(scene,x,{torso,head,shoe}){
    dress()
    cup?.()
   }
+  fitLegs()
  }
 }

@@ -13,7 +13,7 @@ const snap=async (n,t)=>{
  await p.screenshot({path:'../../work/'+n+'.png'})
 }
 await p.locator('#bowler').click()
-for(const x of [400,650,740,785,819,837,890])await snap('b'+x,x)
+for(const x of [55,140,225,310,400,480,555,650,740,785,819,837,890])await snap('b'+x,x)
 await p.locator('#batter').click()
 await snap('side',735)
 await p.mouse.move(360,280);await p.mouse.down();await p.mouse.move(270,305);await p.mouse.up()
