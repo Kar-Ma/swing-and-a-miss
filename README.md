@@ -59,6 +59,7 @@ The Git repository tracks source, audio, dependency lockfile, tests and export s
 - trouser-fit joins the seat and legs in a continuous mesh. Knee sections follow a tangent arc between the existing thigh and shin directions. Fabric folds respond to hip lift and knee flexion. The comparison viewer pairs seven frames with tailored-kit.
 - xi-pro adds a square-toed match bat with a textured oval handle. Select Bat in the motion viewer to inspect the face, edge and spine together.
 - wicket-impact animates dislodged stumps and bails and follows grounded edges until they stop. In Motion study.html select Wicket and choose Bowled, Played on or Edge to scrub through examples. Run `node aftermath-test.js` and `node aftermath-test.js mobile` to check the sequence and reset.
+- bowler-end adds the second wicket and a standing umpire in the game. Run `node end-test.js` to check spacing, camera clearance and independent wicket transforms.
 
 The private [GitHub repository](https://github.com/Kar-Ma/swing-and-a-miss) preserves the source and checkpoint tags. Download both standalone files from [Releases](https://github.com/Kar-Ma/swing-and-a-miss/releases). The Motion study file opens directly in the ball view if its URL ends in `#ball`.
 

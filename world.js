@@ -148,6 +148,9 @@ for(const s of [-1,1]){
  }
  bails.push(g)
 }
+// Share geometry but keep the two sets of transforms independent on impact.
+export const bowlerEnd=group(scene,0,0,20.12)
+for(const part of [...stumps,...bails])bowlerEnd.add(part.clone())
 // Bake untextured stadium pieces into a single draw call.
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 scene.updateMatrixWorld(true)

@@ -46,6 +46,9 @@ function curve(t,keys){
 }
 const travel=t=>curve(t,[[0,0],[1.68,7.14],[2.04,8.58],[2.32,9.78],[2.54,10.21],[2.84,11.23],[3.1,11.86]])
 const offset=vec()
+// Approach wide of the official, easing back in during the gather.
+// Sample each foot at its own contact time to keep planted boots still.
+const lane=t=>-.31*(1-smooth((t-1.42)/.88))
 function animate(t){
  // Concentrate angular speed at release. The correction goes to zero at
  // contact and at either end of the arc, preserving root and foot timing.
@@ -56,7 +59,7 @@ function animate(t){
  const lean=arc([[1.62,-.16],[2.04,.035],[2.31,.09],[2.46,-.065],[2.54,-.31],[2.67,-.74],[2.78,-.67],[3.1,-.34]])
  const bank=arc([[1.75,0],[2.21,-.18],[2.51,.285],[2.59,.18],[2.77,.28],[3.1,.08]])
  const h=mix(arc([[1.61,.934],[1.73,.878],[1.9,1.061],[2.08,.86],[2.23,.914],[2.34,.868],[2.51,.952],[2.72,.852],[2.89,.87],[3.1,.94]]),.912-.047*Math.cos(2*phase),run)
- pelvis.position.set(.03*stride*run,h,-travel(t))
+ pelvis.position.set(.03*stride*run+lane(t),h,-travel(t))
  pelvis.rotation.y=turn*.44+.15*stride*run
  spine.rotation.set(lean*.46,turn*.26-.16*stride*run,bank*.5)
  chest.rotation.set(lean*.54,turn*.3-.18*stride*run,bank*.5)
@@ -73,7 +76,7 @@ function animate(t){
   const mark=j=>j===8&&offset.z?offset.z-18.91:travel(Math.max(0,contact(j)))+(j<0?j*1.19:0)+.29
   const z=mix(mark(i),mark(i+2),smooth(u)*.72+.28*u)-(i===7?.35:0)*lift
   const height=.104+lift*(.29+.13*Math.cos(u*Math.PI)+(i===6?.14:i===7?.1:0))
-  const goal=vec(.112*s,height,-z).add(root.position)
+  const goal=vec(.112*s+mix(lane(a),lane(b),smooth(u)),height,-z).add(root.position)
   solve(hip,knee,ankle,goal,vec(s*.13,0,-1))
   orient(ankle,rot(-lift*(1.07+.45*Math.cos(Math.PI*u)),i===7?-.65*(1-u):-.08*s))
   const swing=right?curve(armTime,[[1.58,.1],[1.87,1.09],[2.04,.59],[2.21,-.1],[2.39,-1.41],[2.49,-2.56],[2.54,-3.52],[2.59,-4.55],[2.72,-5.92],[3.1,-6.47]]):
@@ -150,6 +153,7 @@ export function approach(camera,t,ratio){
  const line=smooth((t-.92)/1.21)
  const height=mix(1.95,1.13,smooth((t-.25)/1.57))
  const target=vec(release.x*line,mix(height,release.y,smooth((t-1.94)/.43)),offset.z-travel(a))
+ target.x-=.41*smooth((t-.72)/.83)*(1-smooth((t-1.71)/.55))
  target.z=mix(target.z,p.z,smooth((t-1.86)/.37))
  target.lerp(p,smooth((t-2.04)/.45))
  // Interpolate projected size independently of focal length.

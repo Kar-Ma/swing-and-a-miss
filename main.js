@@ -1,3 +1,4 @@
+import {watch} from './umpire.js'
 import {impact as pitchContact} from './impact.js'
 import {duration,steps,actionTime,approach,depart,hideBowler} from './bowler.js'
 import {scene,camera,renderer,vec,lightPitch} from './world.js'
@@ -76,7 +77,7 @@ function frame(now){
   const shot=Math.min(clock,duration),p=shot/duration
   const foot=steps.filter(x=>x<=actionTime(shot)).length
   if(foot!==lastFoot){strike(foot===9?64:77,.24,foot===9?.61:.46);lastFoot=foot}
-  approach(camera,shot,ratio)
+  approach(camera,shot,ratio);watch(shot)
   if(p>.7)$('cue').textContent='GET READY'
   if(clock>=duration){hideBowler();hush();state='flight';clock=0;impact='';hold=0;strike(282,.16,.29)}
  }
