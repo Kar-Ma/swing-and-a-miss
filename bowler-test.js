@@ -35,9 +35,9 @@ if(mobile)await p.setViewportSize({width:320,height:590})
 await p.addInitScript(()=>{window.requestAnimationFrame=f=>window.cb=f;window.t=100})
 await p.goto(new URL('../Swing and a Miss.html',import.meta.url).href)
 await p.evaluate(()=>{window.cb(100);document.getElementById('go').click()})
-for(const x of [1800,2030,2200,2350,2500,2650,2800,2900,2939,2940,2960,2980,3000,3020,3060,3120,3160]){
+for(const x of [1800,2030,2200,2350,2500,2539,2540,2580,2620,2690]){
  await p.evaluate(x=>{while(window.t<x+100)window.cb(window.t=Math.min(x+100,window.t+80))},x)
- if(x===2939||x===2940)assert.equal(await p.locator('#cue').textContent(),x===2939?'GET READY':'YOU’RE IN CONTROL')
+ if(x===2539||x===2540)assert.equal(await p.locator('#cue').textContent(),x===2539?'GET READY':'YOU’RE IN CONTROL')
  await p.screenshot({path:'../../work/'+(mobile?'narrow':'run')+x+'.png'})
 }
 }

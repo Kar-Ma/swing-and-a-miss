@@ -40,7 +40,7 @@ await p.evaluate(()=>{
 const count=()=>p.evaluate(()=>window.calls.length)
 await p.locator('#go').click({timeout:4000})
 await advance(19);await shot('run')
-await advance(19)
+await advance(14)
 if(screen.width<500){
  const cd=await p.context().newCDPSession(p)
  for(const [type,x] of [['touchStart',122],['touchMove',179],['touchEnd',179]])await cd.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y:430}]})
@@ -55,7 +55,7 @@ await advance(52);await shot('end')
 const text=await p.locator('#result').textContent();console.log(text);assert.equal(text,'Defended');console.log('voice available',await p.locator('#voice').isVisible())
 if(screen.width>500){
  for(let i=2;i<=6;i++){
- await p.keyboard.press('Space');await advance(152)
+ await p.keyboard.press('Space');await advance(146)
  assert.equal(await p.locator('#result').textContent(),'Defended')
  assert.equal(await p.locator('i.used').count(),i)
  }
@@ -65,7 +65,7 @@ if(screen.width>500){
  console.log('Recorded calls',await count())
  for(let i=0;i<3;i++){
  if(i)await p.keyboard.press('Space')
- await advance(i===0?35:38)
+ await advance(i===0?30:33)
  const key=i<2?'ArrowLeft':'ArrowRight'
  await p.keyboard.down(key);await advance(i<2?11:12);await p.keyboard.up(key)
  if(i===2)await p.evaluate(()=>window.recording=true)

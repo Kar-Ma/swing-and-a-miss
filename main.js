@@ -1,4 +1,4 @@
-import {duration,shotTime,runDuration,steps,actionTime,approach,depart,hideBowler} from './bowler.js'
+import {duration,steps,actionTime,approach,depart,hideBowler} from './bowler.js'
 import {scene,camera,renderer,bails,vec} from './world.js'
 import {pose,field} from './people.js'
 import {foreground} from './ball.js'
@@ -59,10 +59,6 @@ window.onpointerup=window.onpointercancel=()=>drag=null
 const key=name=>Number(held.has('Arrow'+name))
 let impact=''
 const aim=vec()
-function releaseTime(t){
- const ramp=.22,u=clamp(t/ramp)
- return t-.78*ramp*(u-u*u*u+.5*u**4)
-}
 function frame(now){
  const dt=clamp((now-prev)/1000,0,.085);prev=now;time+=dt;clock+=dt
  let grip=0
@@ -70,18 +66,16 @@ function frame(now){
   camera.position.set(-.65+.09*Math.sin(time*.49),.72,5.55);aim.set(0,1.12,1)
   b.z=18.45
  }else if(state==='run'){
-  const shot=shotTime(clock),p=shot/duration
+  const shot=Math.min(clock,duration),p=shot/duration
   const foot=steps.filter(x=>x<=actionTime(shot)).length
   if(foot!==lastFoot){strike(foot===9?64:77,.24,foot===9?.61:.46);lastFoot=foot}
   approach(camera,shot,ratio)
   if(p>.7)$('cue').textContent='GET READY'
-  if(clock>=runDuration){hideBowler();hush();state='flight';clock=0;impact='';strike(282,.16,.29)}
+  if(clock>=duration){hideBowler();hush();state='flight';clock=0;impact='';strike(282,.16,.29)}
  }
  if(state==='flight'){
   steer((key('Right')-key('Left'))*dt*10,(key('Up')-key('Down'))*dt*4)
-  // Let the fingertips clear the seam in slow motion, keeping input live.
-  const elapsed=releaseTime(clock)-releaseTime(Math.max(0,clock-dt))
-  acc+=elapsed*(b.hit?.205:b.bounce?.091:.085)
+  acc+=(clock===0?0:dt)*(b.hit?.205:b.bounce?.091:.085)
   while(acc>=step&&!b.end){
    const bounced=b.bounce
    tick(b);acc-=step
@@ -131,11 +125,10 @@ function frame(now){
  $('rpm').textContent=Math.round(Math.abs(b.rps)*60)+' rpm'
  bed(state==='flight'&&!b.hit?.7+Math.abs(b.rps)*.024:state==='run'?.22:0,state==='end'&&wicket(b.end)?Math.max(0,1-clock*.28):0)
  pose(b,time);field(b);if(state!=='run')camera.lookAt(aim)
- const flightTime=releaseTime(clock)
- const separating=state==='flight'&&flightTime<.125
- if(separating)depart(camera,b,flightTime,ratio)
+ const separating=state==='flight'&&clock<.125
+ if(separating)depart(camera,b,clock,ratio)
  else if(state!=='run')hideBowler()
- renderer.clear();renderer.render(scene,camera);if(!separating&&state!=='run')foreground(renderer,b,ratio,state,time,grip,false,state==='flight'?smooth((flightTime-.125)/.52):1)
+ renderer.clear();renderer.render(scene,camera);if(!separating&&state!=='run')foreground(renderer,b,ratio,state,time,grip,false,state==='flight'?smooth((clock-.125)/.52):1)
  requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)

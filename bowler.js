@@ -89,7 +89,7 @@ function animate(t){
    wrist.rotation.set(arc([[1.56,-2.86],[1.95,-3.15],[2.24,-3.34],[2.45,-3.25],[2.54,-2.91],[2.68,-2.94],[3.1,-3.2]]),-.05*run,-.1*run)
   }
  }
- fingers(1-smooth((t-2.49)/.077),t,true)
+ fingers(1-smooth((t-2.501)/.075),t,true)
  return point(socket)
 }
 const release=vec(-.31,2.16,18.45)
@@ -132,16 +132,6 @@ export function depart(camera,b,time,ratio){
 }
 export const centre=()=>point(pelvis)
 hideBowler()
-// Ease out of real time for the overarm action. One clock drives the
-// camera, body and footsteps, leaving the motion viewer on its native timeline.
-export const runDuration=duration+.4
-export function shotTime(seconds){
- const t=clamp(seconds,0,runDuration)
- if(t<=1.82)return t
- const u=(t-1.82)/(runDuration-1.82)
- return t-.4*u*u*(2-u)
-}
-
 export function actionTime(t){
  return curve(t,[[0,0],[1.22,1.46],[1.76,2.104],[2.04,2.368],[2.26,2.483],[2.54,2.54],[2.82,2.564]])
 }

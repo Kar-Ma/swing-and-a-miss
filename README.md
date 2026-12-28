@@ -37,7 +37,7 @@ Sound generated the distant conversation and wicket applause separately. The qui
 
 ## Rigged motion
 
-Open Motion study.html to orbit the batter or bowler and scrub through the release. The viewer retimes a defensive delivery for inspection. The 2.94-second approach uses an elevated centre-line tracking shot and a gradual push toward the seam. The final 1.12 seconds stretch the arm rotation and camera move together. Control starts at release as the ball eases back to its usual flight speed over 220 ms. The viewer shows the complete follow-through. The viewer is silent. Both standalone files are rebuilt with npm run export.
+Open Motion study.html to orbit the batter or bowler and scrub through the release. The viewer retimes a defensive delivery for inspection. The 2.54-second approach uses an elevated centre-line tracking shot and a gradual push toward the seam. The arm slows through the delivery stride and control starts at release. The viewer shows the complete follow-through. The viewer is silent. Both standalone files are rebuilt with npm run export.
 
 The Three.js rigs use bone hierarchies and weighted vertex deformation. The 21-joint batter has a segmented spine, two-bone arm and leg solvers, moving clavicles and rigid accessories. The 17-joint bowling hand includes the wrist, palm and three joints per finger. The right-arm bowler drives the hand from a 16-joint body rig with a keyed shoulder arc, leg inverse kinematics and timed footfalls. The other fielders remain simplified procedural characters.
 
