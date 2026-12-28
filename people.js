@@ -1,5 +1,6 @@
+import {tailoredArm,cotton,tunic} from './tailoring.js'
 import {equipment} from './kit.js'
-import {scene,orb,group,rod,box,vec,mesh,texture} from './world.js'
+import {scene,orb,group,rod,box,vec,mesh} from './world.js'
 import * as T from 'three'
 import {rig,point,orient,solve,blend} from './rig.js'
 import {form,line} from './form.js'
@@ -41,9 +42,7 @@ export function head(p,helmet,variant=0){
 }
 export function torso(p){
  const g=group(p)
- form(g,shirt,[[-.079,.144,.123],[-.025,.168,.135],[.016,.174,.133],[.041,.16,.12],[.063,.177,.138],[.079,.168,.127],[.107,.171,.124],[.149,.163,.119],[.199,.172,.12],[.256,.178,.124],[.308,.192,.127],[.345,.193,.115],[.38,.177,.104],[.407,.139,.089],[.429,.088,.078]],.032)
-
-
+ tunic(g)
  orb(g,skin,0,.436,0,.067,.088,.068)
  rod(g,white,[0,.406,0],[0,.436,0],.094,.083,28)
  for(const s of [-1,1])tube(g,blue,[[s*.096,.404,.051],[s*.068,.376,.098],[0,.29,.126]],.006)
@@ -85,13 +84,6 @@ const skull=joint(neck,'Head',0,.113,.053)
 head(skull,true)
 const kit=torso(player)
 const blouse=kit.children[0]
-const cloth=texture(256,256,(c,w,h)=>{
- c.fillStyle='#fffcf0';c.fillRect(0,0,w,h)
- for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){
-  c.fillStyle=(x+y)%4?'#b9b1a739':'#ede2c960';c.fillRect(x,y,1,2)
- }
-})
-blouse.material=new T.MeshStandardMaterial({map:cloth,bumpMap:cloth,bumpScale:.0012,roughness:.89})
 body.skin(blouse,p=>p.y<.153?blend(pelvis,lumbar,p.y-.093,.058):blend(lumbar,chest,p.y-.212,.059))
 chest.add(kit);kit.position.y=-.236
 const hips=orb(pelvis,shirt,0,-.015,0,.159,.124,.172)
@@ -106,30 +98,21 @@ for(const side of [-1,1]){
  const knee=joint(hip,prefix+'Knee',0,-.438,0)
  const ankle=joint(knee,prefix+'Ankle',0,-.425,0)
  const toe=joint(ankle,prefix+'Toe',0,-.075,.115)
- const origin=point(arm)
- function tubeSkin(start,a,b,length,mat,rows,fold,width){
-  const sections=rows.map(([t,r,d=r])=>[start.y-t,r*(a===arm?.78:1),d*(a===arm?.8:1),start.x,start.z]).reverse()
-  const g=form(player,mat,sections,fold)
-  return body.skin(g,p=>blend(a,b,start.y-p.y-length,width))
- }
- tubeSkin(origin,arm,elbow,.346,skin,[
-  [.06,.058],[.15,.064],[.21,.06],[.28,.052],[.32,.05],[.341,.049],[.351,.049],[.366,.05],[.39,.053],[.415,.055],[.46,.051],[.535,.039],[.59,.034],[.63,.033],[.665,.031],[.68,0]
- ],.008,.065)
- tubeSkin(origin,arm,elbow,.346,blouse.material,[
-  [-.073,0],[-.06,.052],[-.025,.084],[.034,.093],[.08,.089],[.095,.084],[.104,.088],[.12,.084],[.174,.081],[.188,.084],[.2,.08],[.204,.082],[.219,.082],[.22,.058]
- ],.041,.056)
- rod(arm,blue,[0,-.198,0],[0,-.204,0],.066,undefined,32)
+ const dress=tailoredArm(arm,elbow,wrist,skin,side)
  rod(elbow,white,[0,-.247,0],[0,-.299,0],.04,.038)
  rod(elbow,blue,[0,-.255,0],[0,-.261,0],.041)
  orb(wrist,white,0,0,0,.045,.045,.05)
- tubeSkin(point(hip),hip,knee,.438,blouse.material,[
+ const trousers=[
   [-.065,.043],[-.022,.107,.116],[.036,.111,.126],[.073,.115,.129],[.098,.108,.122],[.13,.112,.127],[.21,.103,.119],[.26,.092,.102],[.284,.099,.111],[.299,.094,.1],[.313,.097,.106],[.337,.086,.093],[.378,.09,.097],[.4,.091,.092],[.43,.092],[.445,.091],[.46,.093],[.48,.085],[.505,.094],[.514,.089],[.55,.091],[.61,.086],[.72,.071],[.792,.074],[.835,.068],[.864,.062]
- ],.048,.079)
+ ]
+ const start=point(hip)
+ const pants=form(player,cotton,trousers.map(([t,r,d=r])=>[start.y-t,r,d,start.x,start.z]).reverse(),.031)
+ body.skin(pants,p=>blend(hip,knee,start.y-p.y-.438,.079))
  const boot=group(ankle,0,-.094,0);shoe(boot,0,0)
  for(const x of [-.04,0,.04])orb(toe,0x353a40,x,-.011,-.012,.009,.006,.009)
  const guard=group(ankle);pad(guard,0,.088);guard.children[0].position.y-=.094
  legs.push({hip,knee,ankle,toe,front,guard})
- arms.push({clav,arm,elbow,wrist,side})
+ arms.push({clav,arm,elbow,wrist,side,dress})
 }
 body.bind()
 import {makeBat,gripY} from './bat.js'
@@ -171,7 +154,7 @@ export function pose(b,time=0){
   const padTilt=point(knee).sub(foot)
   orient(guard,new T.Quaternion().setFromUnitVectors(vec(0,1,0),padTilt.normalize()).multiply(rotations(0,front?.07:-.38,0)))
  }
- for(const {clav,arm,elbow,wrist,side} of arms){
+ for(const {clav,arm,elbow,wrist,side,dress} of arms){
   // Let the shoulder blades move before the elbows. Wrists aim for the
   // backs of the respective gloves, not the centre of the willow.
   clav.rotation.y=-side*(.14+.27*shift+.14*load)
@@ -179,6 +162,7 @@ export function pose(b,time=0){
   const pole=side===1?vec(1,.22+.38*shift,.49):vec(-1,-.77,.23)
   solve(arm,elbow,wrist,target,pole)
   orient(wrist,bat.quaternion)
+  dress()
  }
 }
 import {catcher} from './catching.js'

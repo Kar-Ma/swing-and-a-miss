@@ -1,13 +1,13 @@
 import * as T from 'three'
 import {mesh,vec} from './world.js'
 // Horizontal sections: elevation, half width, depth, then horizontal and depth offsets.
-export function form(parent,mat,rows,fold=0,n=36){
+export function form(parent,mat,rows,fold=0,n=36,spacing=.022){
  // Interpolate the profile before skinning. Limit the tangents at seams
  // and cuffs so tight folds retain their shape when a joint bends.
  const rings=[]
  for(let i=0;i<rows.length-1;i++){
   const a=rows[Math.max(0,i-1)],b=rows[i],c=rows[i+1],d=rows[Math.min(rows.length-1,i+2)]
-  const h=c[0]-b[0],steps=Math.min(5,Math.max(1,Math.ceil(h/.022)))
+  const h=c[0]-b[0],steps=Math.min(5,Math.max(1,Math.ceil(h/spacing)))
   for(let j=0;j<steps;j++){
    const t=j/steps,r=[b[0]+t*h]
    for(let k=1;k<=4;k++){

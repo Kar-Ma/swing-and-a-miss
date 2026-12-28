@@ -1,3 +1,4 @@
+import {tailoredArm,cotton,tuckedShirt} from './tailoring.js'
 import * as T from 'three'
 import {scene,group,orb,rod,vec} from './world.js'
 import {head,torso,shoe} from './people.js'
@@ -17,19 +18,14 @@ const limbs=[],skin=0xa35636,white=0xfffae9
 head(neck,false).rotation.y=Math.PI
 form(pelvis,white,[[-.08,0,0],[-.062,.129,.104],[-.021,.17,.138],[.032,.174,.14],[.083,.17,.133],[.139,.164,.121],[.16,.124,.092]],.035)
 form(pelvis,0xefe9dc,[[.061,.177,.14],[.07,.179,.141],[.087,.176,.138],[.09,.169,.13]],.018)
-function sleeve(a,b,len,c,rows,fold=.04){
+function trousers(a,b,len,rows){
  const p=point(a)
- const arm=len===.335
- const shape=form(root,c,rows.map(([t,r,d=r])=>[
-  p.y-t*(arm&&c===white?.86:1),r*(arm?.76:.93),d*(arm?.78:.95),p.x,p.z
- ]).reverse(),fold)
+ const shape=form(root,cotton,rows.map(([t,r,d=r])=>[p.y-t,r*.93,d*.95,p.x,p.z]).reverse(),.031)
  body.skin(shape,v=>blend(a,b,p.y-v.y-len,.064))
 }
 for(const s of [-1,1]){
  const shoulder=joint(chest,'Shoulder'+s,s*.176,.163),elbow=joint(shoulder,'Elbow'+s,0,-.335),wrist=joint(elbow,'Wrist'+s,0,-.28)
- sleeve(shoulder,elbow,.335,skin,[[.09,.064],[.21,.062],[.298,.049],[.325,.047],[.345,.048],[.37,.053],[.415,.055],[.49,.044],[.575,.032],[.62,.029],[.64,0]],.006)
- sleeve(shoulder,elbow,.335,white,[[-.054,0],[-.038,.052],[-.01,.077],[.028,.087],[.08,.086],[.114,.087],[.146,.083],[.19,.079],[.197,.084],[.211,.083],[.213,.06]])
- rod(shoulder,0x353942,[0,-.169,0],[0,-.174,0],.066,undefined,32)
+ const dress=tailoredArm(shoulder,elbow,wrist,skin,s)
  if(s<0){
   orb(wrist,skin,0,-.044,0,.036,.064,.046)
   for(let i=0;i<4;i++)orb(wrist,skin,.008,-.096+.005*Math.abs(i-1),.02*i-.03,.024,.034,.012)
@@ -37,11 +33,12 @@ for(const s of [-1,1]){
   rod(elbow,white,[0,-.198,0],[0,-.266,0],.044,.04)
  }
  const hip=joint(pelvis,'Hip'+s,.094*s,0),knee=joint(hip,'Knee'+s,0,-.446),ankle=joint(knee,'Ankle'+s,0,-.438)
- sleeve(hip,knee,.446,white,[[-.091,0],[-.063,.068,.084],[-.03,.094,.114],[.04,.113,.126],[.11,.107,.116],[.14,.11,.119],[.26,.094,.102],[.32,.096],[.34,.087],[.382,.093],[.42,.09],[.45,.086],[.48,.094],[.51,.086],[.56,.09],[.72,.071],[.791,.076],[.81,.068],[.86,.072],[.89,.064]])
+ trousers(hip,knee,.446,[[-.091,0],[-.063,.068,.084],[-.03,.094,.114],[.04,.113,.126],[.11,.107,.116],[.14,.11,.119],[.26,.094,.102],[.32,.096],[.34,.087],[.382,.093],[.42,.09],[.45,.086],[.48,.094],[.51,.086],[.56,.09],[.72,.071],[.791,.076],[.81,.068],[.86,.072],[.89,.064]])
  const boot=group(ankle,0,-.1,-.025);shoe(boot,0,0);boot.children[0].rotation.y=Math.PI
- limbs.push({s,shoulder,elbow,wrist,hip,knee,ankle})
+ limbs.push({s,shoulder,elbow,wrist,hip,knee,ankle,dress})
 }
 body.bind()
+const drape=tuckedShirt(shirt,pelvis,limbs)
 const socket=group(limbs[1].wrist,0,.104,.052)
 const fingers=gripRig(socket),leather=matchBall()
 socket.add(leather)
@@ -72,7 +69,7 @@ function animate(t){
  chest.rotation.set(lean*.54,turn*.3-.18*stride*run,bank*.5)
  orient(neck,rot(-.035+.31*lean,turn*.16,bank*.23))
  const brace=smooth((t-2.27)/.27)
- for(const {s,hip,knee,ankle,shoulder,elbow,wrist} of limbs){
+ for(const {s,hip,knee,ankle,shoulder,elbow,wrist,dress} of limbs){
   const right=s>0
   let i=right?-1:0
   const contact=j=>steps[j]??j*.28
@@ -93,6 +90,7 @@ function animate(t){
   const angle=mix(swing,-.12+.58*s*stride,run)
   orient(shoulder,rot(angle,turn*.42,s*(.19+.13*(1-run))*(1-.83*brace)+(right?-.72*smooth((t-2.54)/.15):0)))
   elbow.rotation.x=mix(bend,1.48+.17*s*stride,run)
+  dress()
   if(right){
    wrist.rotation.set(curve(armTime,[[1.56,-2.86],[1.95,-3.15],[2.24,-3.34],[2.49,-2.79],[2.527,-2.77],[2.54,-3.035],[2.573,-3.68],[2.68,-3.21],[3.1,-3.2]]),-.05*run,-.1*run)
   }
@@ -116,6 +114,7 @@ for(const l of limbs){
 export function bowl(t){
  root.visible=true
  const p=animate(t)
+ drape()
  for(const {ankle,shade} of limbs){
   const pos=point(ankle).sub(offset)
   shade.position.set(pos.x+.03,.008,pos.z-.03)

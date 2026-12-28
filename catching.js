@@ -1,3 +1,4 @@
+import {tailoredArm,cotton} from './tailoring.js'
 import * as T from 'three'
 import {group,mesh,box,orb,rod,vec,texture} from './world.js'
 import {form,line} from './form.js'
@@ -93,18 +94,16 @@ export function catcher(scene,x,{torso,head,shoe}){
  const waist=body.bone(g,'Pelvis'),chest=body.bone(waist,'Spine'),neck=body.bone(chest,'Head',0,.52,.039)
  torso(chest);head(neck,keeper,keeper?1:x<-2?2:0)
  orb(waist,ivory,0,0,0,.172,.127,.144)
- function cloth(a,b,length,material,rows){
+ function trousers(a,b,length,rows){
   const start=point(a)
-  const sleeve=form(g,material,rows.map(([t,r,d=r])=>[start.y-t,r*(length===.313?.79:.94),d*(length===.313?.8:.96),start.x,start.z]).reverse(),material===skin?.006:.041,24)
-  body.skin(sleeve,v=>blend(a,b,start.y-v.y-length,.062))
+  const pants=form(g,cotton,rows.map(([t,r,d=r])=>[start.y-t,r*.94,d*.96,start.x,start.z]).reverse(),.031,24)
+  body.skin(pants,v=>blend(a,b,start.y-v.y-length,.062))
  }
  for(const s of [-1,1]){
   const shoulder=body.bone(chest,'Shoulder'+s,.175*s,.331),elbow=body.bone(shoulder,'Elbow'+s,0,-.313),wrist=body.bone(elbow,'Wrist'+s,0,-.262)
-  cloth(shoulder,elbow,.313,skin,[[.13,.061],[.23,.055],[.302,.045],[.33,.047],[.375,.054],[.428,.048],[.51,.035],[.57,.03],[.59,.024],[.6,0]])
-  cloth(shoulder,elbow,.313,ivory,[[-.077,0],[-.057,.059],[0,.089],[.075,.086],[.135,.079],[.17,.085],[.188,.08],[.202,.081],[.208,.058]])
-  rod(shoulder,ink,[0,-.187,0],[0,-.193,0],.066,undefined,32)
+  const dress=tailoredArm(shoulder,elbow,wrist,skin,s)
   const hip=body.bone(waist,'Hip'+s,.093*s,0),knee=body.bone(hip,'Knee'+s,0,-.442),ankle=body.bone(knee,'Ankle'+s,0,-.428)
-  cloth(hip,knee,.442,ivory,[[-.08,.04],[-.037,.103,.119],[.051,.111,.123],[.13,.11,.115],[.25,.098],[.34,.09],[.39,.093],[.428,.095],[.465,.088],[.49,.082],[.536,.092],[.59,.086],[.7,.074],[.79,.069],[.823,.074],[.86,.066],[.88,.063]])
+  trousers(hip,knee,.442,[[-.08,.04],[-.037,.103,.119],[.051,.111,.123],[.13,.11,.115],[.25,.098],[.34,.09],[.39,.093],[.428,.095],[.465,.088],[.49,.082],[.536,.092],[.59,.086],[.7,.074],[.79,.069],[.823,.074],[.86,.066],[.88,.063]])
   const boot=group(ankle,0,-.098,0);shoe(boot,0,0);boot.children[0].rotation.y=0
   const guard=keeper?group(ankle):null
   if(keeper){
@@ -112,7 +111,7 @@ export function catcher(scene,x,{torso,head,shoe}){
    form(shell,ivory,[[-.195,0,0],[-.193,.061,.041],[-.15,.077,.05],[.096,.089,.057],[.168,.082,.054],[.189,.068,.04],[.193,0,0]])
    for(let i=-2;i<=2;i++)orb(shell,0xeee7d6,.03*i,-.02,.05-.004*i*i,.017,.155,.014)
   }
-  arms.push({s,shoulder,elbow,wrist,hip,knee,ankle,guard,...catchingHand(wrist,s,keeper)})
+  arms.push({s,shoulder,elbow,wrist,hip,knee,ankle,guard,dress,...catchingHand(wrist,s,keeper)})
  }
  body.bind()
  const rotation=(a,b,c)=>new T.Quaternion().setFromEuler(new T.Euler(a,b,c,'YXZ'))
@@ -135,7 +134,7 @@ export function catcher(scene,x,{torso,head,shoe}){
   waist.position.set(.058*q+shift,(keeper?.651:.709)+settle+.027*bounce-.061*load+.152*high-.165*low,-.063)
   chest.rotation.set(.68+.09*load-.21*high,-.081*x+.13*q,-.19*q-shift*.9,'YXZ')
   orient(neck,rotation(.04+.09*load-.16*high,Math.atan2(b.x-g.position.x,Math.max(1.4,b.z+7.4)),0))
-  for(const {s,hip,knee,ankle,shoulder,elbow,wrist,guard,hand,fingers,cup} of arms){
+  for(const {s,hip,knee,ankle,shoulder,elbow,wrist,guard,hand,fingers,cup,dress} of arms){
    const foot=vec(.316*s-.108*q,.098,-.006+s*.03).add(g.position)
    solve(hip,knee,ankle,foot,vec(.71*s,0,1))
    orient(ankle,rotation(0,.37*s,0))
@@ -147,6 +146,7 @@ export function catcher(scene,x,{torso,head,shoe}){
    solve(shoulder,elbow,wrist,targetWrist,vec(s*.77,-.32,-1))
    orient(wrist,rotation(-.29+high*.69,-s*(.26+.26*close),-s*(.36+.14*progress)))
    fingers.rotation.x=-.19-.67*close
+   dress()
    cup?.()
   }
  }
