@@ -104,7 +104,7 @@ strip.material.bumpMap=wicket;strip.material.bumpScale=.0006;strip.material.roug
 import {stands} from './terraces.js'
 stands({scene,mesh,group,box,rod,texture,rand})
 // Law 8. Distances in metres, origin at the foot of middle stump.
-export const bails=[],bailHeight=.7062,bailOffset=.0549
+export const stumps=[],bails=[],bailHeight=.7062,bailOffset=.0549
 const wood=texture(256,1024,(ctx,w,h)=>{
  ctx.fillStyle='#edc68e';ctx.fillRect(0,0,w,h)
  for(let i=0;i<320;i++){
@@ -131,7 +131,10 @@ for(const x of [-.0953,0,.0953]){
   const y=row===32?0:Math.min(.6922+.019*Math.cos(a),seat)
   v.setXYZ(i,dx,y,z);g.attributes.uv.setY(i,y/.7112)
  }
- g.computeVertexNormals();mesh(scene,g,ash,x)
+ g.computeVertexNormals()
+ const post=mesh(scene,g,ash,x)
+ mesh(post,new T.CircleGeometry(.019,24),0x92623a).rotation.x=Math.PI/2
+ stumps.push(post)
 }
 for(const s of [-1,1]){
  const g=group(scene,s*bailOffset,bailHeight,0)

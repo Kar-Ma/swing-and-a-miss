@@ -113,7 +113,7 @@ export function catcher(scene,x,{torso,head,shoe}){
  return (b,time)=>{
   const active=b.hit&&['nick','miss'].includes(b.hit.type)
   const progress=active?smooth((1.7-b.z)/8.5):0
-  const target=b.x+b.vx*Math.max(0,b.z+7)/Math.abs(b.vz)
+  const target=b.x+b.vx*Math.max(0,b.z+7)/Math.max(.001,Math.abs(b.vz))
   const near=1-smooth((Math.abs(target-x)-.86)/.52)
   let q=clamp(target-x,-1,1)*progress
   const load=smooth((15+x*.38-b.z)/12)*(1-progress)

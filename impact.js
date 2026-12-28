@@ -15,7 +15,7 @@ scene.add(soil);soil.frustumCulled=false
 const temp=new T.Object3D()
 for(let i=0;i<soil.count;i++)soil.setColorAt(i,new T.Color(i%3===0?0x775332:i%3===1?0xaa7c4c:0xedc181))
 export function impact(b,flying){
- shade.visible=flying&&!b.hit&&b.y<.85
+ shade.visible=flying&&(!b.hit||['nick','inside','batpad','wood','played'].includes(b.hit.type))&&b.y<.85
  if(shade.visible){
   const gap=Math.max(0,b.y-.036)
   shade.position.set(b.x+gap*.94,.006,b.z-gap*.45)

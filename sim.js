@@ -82,10 +82,20 @@ export function tick(b,dt=step){
   }
   if(b.y<.036){b.grounded=true;b.y=.036;b.vy=Math.abs(b.vy)*.38}
   if(type==='inside'&&prev.z>0&&b.z<=0&&Math.abs(b.x)<.15&&b.y<.75){
-   b.hit.type='played';b.age=0;b.vz=2;b.vy=2.8
+   b.hit.stumpX=b.x;b.hit.stumpY=b.y;b.hit.type='played';b.age=0;b.vz=2;b.vy=2.8
   }
-  if(type==='nick'&&b.z<=-7)b.end=b.grounded?'short':Math.abs(b.x)<1.02?'keeper':Math.abs(b.x)<1.9?'slip':'wide'
+  // Only slow an edge once it has already fallen short. Carry and
+  // catch decisions for airborne balls still use the original flight.
+  if(b.grounded&&((type==='nick'&&b.z< -4)||(type==='inside'&&b.z< -2.6))){
+   if(!b.roll)b.roll={age:b.age,vx:b.vx,vz:b.vz,duration:clamp(2*(7+b.z)/-b.vz,.015,.25)}
+   const left=1-clamp((b.age-b.roll.age)/b.roll.duration)
+   b.vx=b.roll.vx*left;b.vz=b.roll.vz*left
+   b.rps=-6*left
+   if(!left)b.end=type==='nick'?'short':'inside'
+  }else if(type==='nick'&&b.z<=-7)b.end=Math.abs(b.x)<1.02?'keeper':Math.abs(b.x)<1.9?'slip':'wide'
   if(type==='miss'&&b.z<=-7)b.end=b.leave?'leave':'miss'
-  if(!['nick','miss'].includes(type)&&b.age>.31)b.end=b.hit.type
+  if(type==='wood'||type==='played'){
+   if(b.age>.83)b.end=type
+  }else if(!b.roll&&!['nick','miss'].includes(type)&&b.age>.31)b.end=b.hit.type
  }
 }

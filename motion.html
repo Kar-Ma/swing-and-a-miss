@@ -17,7 +17,12 @@ small{font-size:12px}
 @media(max-width:1070px){nav button{padding:10px clamp(3px,1vw,12px)}header{flex-direction:column;gap:8px;padding-top:15px}footer{padding-bottom:22px;gap:8px}#play,#rate{padding:9px 6px;width:62px}body{font-size:12px}small{display:none}}
 @media(max-width:480px){nav button{font-size:clamp(10px,2.88vw,14px);padding-inline:.88vw}}
 @media(max-width:355px){nav button{padding-inline:1.6px;font-size:10px}}
+#replays{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);white-space:nowrap}
+#replays[hidden]{display:none}
+#replays button{padding:7px 10px;font-size:12px}
+@media(max-width:600px){#replays{bottom:74px}}
 </style>
 <header><b>Swing <em>&amp;</em> a Miss</b><nav><button id="batter" aria-pressed="true">Batter</button><button id="bowler" aria-pressed="false">Bowler</button><button id="hand" aria-pressed="false">Release</button><button id="keeper" aria-pressed="false">Keeper</button><button id="slip" aria-pressed="false">Slip</button><button id="ball" aria-pressed="false">Ball</button><button id="bat" aria-pressed="false">Bat</button><button id="wicket" aria-pressed="false">Wicket</button></nav></header>
+<nav id="replays" aria-label="Wicket views" hidden><button id="still">Stumps</button><button id="bowled">Bowled</button><button id="played">Played on</button><button id="edge">Edge</button></nav>
 <footer><button id="play">Pause</button><div><section><span id="phase"></span><small id="hint">Drag to orbit the batter</small></section><input aria-label="Scrub movement" id="scrub" type="range" min="0" max="1000" value="0"></div><button id="rate">0.5×</button></footer>
 <script type="module" src="/motion.js"></script></html>

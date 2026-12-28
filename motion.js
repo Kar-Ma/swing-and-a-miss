@@ -1,3 +1,5 @@
+import {broken,afterContact,followEdge,wicketCamera} from './aftermath.js'
+import {impact as pitchContact} from './impact.js'
 import {bowl,hideBowler,centre,duration} from './bowler.js'
 import {scene,camera,renderer,lightPitch} from './world.js'
 import {pose,field} from './people.js'
@@ -37,9 +39,39 @@ while(!b.end){
 }
 const pitch=frames.findIndex(f=>f.bounce),contact=frames.findIndex(f=>f.hit)
 let hand=false,t=.05,angle=-1.05,playing=true,speed=.5,tilt=.09,pointer=null
+const examples=['bowled','played','edge'],clips={},target=new T.Vector3()
+let replay=''
+function clip(name){
+ if(clips[name])return clips[name]
+ const shot=name==='edge'?delivery():delivery(2,-1)
+ const seam={edge:-10,bowled:10,played:9}[name],samples=[]
+ while(!shot.end){
+  if(!shot.bounce)shot.seam=Math.sign(seam)*Math.min(Math.abs(seam),1+shot.t/.085*10)
+  tick(shot)
+  if(shot.hit)samples.push({...shot,hit:{...shot.hit}})
+ }
+ return clips[name]=samples
+}
+function showReplay(){
+ const samples=clip(replay)
+ const frame=samples[Math.floor((samples.length-1)*Math.min(1,t*1.14))]
+ pose(frame,t);field(frame,t)
+ ball.visible=false
+ afterContact(frame,true);pitchContact(frame,true)
+ if(broken(frame))wicketCamera(camera,target,frame,camera.aspect)
+ else followEdge(camera,target,frame,camera.aspect)
+ camera.lookAt(target)
+ $('phase').textContent=broken(frame)?frame.age<.12?'Impact':'Bails off':frame.end==='short'?'Stopped short':frame.roll?'Rolling':frame.grounded?'Fell short':'Edge'
+ lightPitch(0);renderer.clear();renderer.render(scene,camera)
+}
 let batView=false,bowling=false,wicket=false
 let catching='',studio=location.hash==='#ball'
 function tab(h,full=false,mode=''){
+ replay=examples.includes(mode)?mode:''
+ if(replay)mode='wicket'
+ afterContact(b,false);pitchContact(b,false)
+ $('replays').hidden=mode!=='wicket'
+ for(const id of ['still',...examples])$(id).setAttribute('aria-pressed',String((replay||'still')===id))
  batView=mode==='bat'
  wicket=mode==='wicket'
  studio=mode==='ball'
@@ -52,13 +84,15 @@ function tab(h,full=false,mode=''){
  hand=h;t=0;play(true);size()
  $('batter').setAttribute('aria-pressed',String(!h&&!full&&!mode))
  $('hand').setAttribute('aria-pressed',String(h))
- $('hint').textContent=batView?'Drag to rotate the bat':wicket?'Drag to orbit the stumps':studio?'Drag to rotate the ball':mode?'Drag to orbit the '+(mode==='slip'?'fielder':'keeper'):full?'Drag to orbit the bowler':h?'Drag to orbit the release':'Drag to orbit the batter'
- renderer.domElement.style.cursor=h?'default':'grab'
+ $('hint').textContent=replay?'Scrub to replay':batView?'Drag to rotate the bat':wicket?'Drag to orbit the stumps':studio?'Drag to rotate the ball':mode?'Drag to orbit the '+(mode==='slip'?'fielder':'keeper'):full?'Drag to orbit the bowler':h?'Drag to orbit the release':'Drag to orbit the batter'
+ renderer.domElement.style.cursor=h||replay?'default':'grab'
 }
 function play(p){playing=p;$('play').textContent=p?'Pause':'Play'}
 $('batter').onclick=()=>tab(false)
 $('bowler').onclick=()=>tab(false,true)
 for(const name of ['keeper','slip','ball','bat','wicket'])$(name).onclick=()=>tab(false,false,name)
+for(const id of examples)$(id).onclick=()=>tab(false,false,id)
+$('still').onclick=()=>tab(false,false,'wicket')
 $('hand').onclick=()=>tab(true)
 $('play').onclick=()=>play(!playing)
 $('rate').onclick=()=>{speed=speed===1?.25:speed*2;$('rate').textContent=speed+'×'}
@@ -69,22 +103,23 @@ canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pointer=[e.client
 canvas.onpointermove=e=>{if(pointer){angle-=(e.clientX-pointer[0])*.009;tilt=clamp(tilt+(e.clientY-pointer[1])*.005,-.19,.9);pointer=[e.clientX,e.clientY]}}
 canvas.onlostpointercapture=()=>pointer=null
 function size(){
- camera.aspect=innerWidth/innerHeight;camera.fov=hand?49:42;camera.updateProjectionMatrix()
+ camera.aspect=innerWidth/innerHeight;camera.fov=replay?(camera.aspect<.85?68:49):hand?49:42;camera.updateProjectionMatrix()
  renderer.setPixelRatio(Math.min(1.7,devicePixelRatio));renderer.setSize(innerWidth,innerHeight)
 }
 window.onresize=size;size()
 let before=0
 function openStudy(){
  const mode=location.hash.slice(1)
- if(['ball','keeper','slip','bat','wicket'].includes(mode))tab(false,false,mode)
+ if([...examples,'ball','keeper','slip','bat','wicket'].includes(mode))tab(false,false,mode)
  else if(!mode)tab(false)
 }
 window.addEventListener('hashchange',openStudy)
 if(location.hash)openStudy()
 function draw(now){
- if(playing)t=(t+Math.min(60,now-before)*.001*speed/(batView?14:studio||wicket?8:catching?2.45:bowling?3.1:hand?1.18:4.7))%1
+ if(playing)t=(t+Math.min(60,now-before)*.001*speed/(replay?1.8:batView?14:studio||wicket?8:catching?2.45:bowling?3.1:hand?1.18:4.7))%1
  before=now
  $('scrub').value=Math.round(t*1000)
+ if(replay){showReplay();requestAnimationFrame(draw);return}
  if(batView){
   $('phase').textContent='XI Pro'
   displayBats()

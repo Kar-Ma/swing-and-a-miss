@@ -1,7 +1,8 @@
 import {impact as pitchContact} from './impact.js'
 import {duration,steps,actionTime,approach,depart,hideBowler} from './bowler.js'
-import {scene,camera,renderer,bails,bailHeight,bailOffset,vec,lightPitch} from './world.js'
+import {scene,camera,renderer,vec,lightPitch} from './world.js'
 import {pose,field} from './people.js'
+import {broken,edged,afterContact,followEdge,wicketCamera} from './aftermath.js'
 import {foreground} from './ball.js'
 import {runUp,hush,silence} from './radio.js'
 import {review,wicket} from "./booth.js"
@@ -64,7 +65,7 @@ window.onpointerdown=e=>{if(e.target===renderer.domElement)drag=[e.clientX,e.cli
 window.onpointermove=e=>{if(drag){steer((e.clientX-drag[0])*42/innerWidth,(drag[1]-e.clientY)*23/innerHeight);drag=[e.clientX,e.clientY]}}
 window.onpointerup=window.onpointercancel=()=>drag=null
 const key=name=>Number(held.has('Arrow'+name))
-let impact=''
+let impact='',hold=0
 const aim=vec()
 function frame(now){
  const dt=clamp((now-prev)/1000,0,.085);prev=now;time+=dt;clock+=dt
@@ -77,14 +78,16 @@ function frame(now){
   if(foot!==lastFoot){strike(foot===9?64:77,.24,foot===9?.61:.46);lastFoot=foot}
   approach(camera,shot,ratio)
   if(p>.7)$('cue').textContent='GET READY'
-  if(clock>=duration){hideBowler();hush();state='flight';clock=0;impact='';strike(282,.16,.29)}
+  if(clock>=duration){hideBowler();hush();state='flight';clock=0;impact='';hold=0;strike(282,.16,.29)}
  }
  if(state==='flight'){
   steer((key('Right')-key('Left'))*dt*10,(key('Up')-key('Down'))*dt*4)
-  acc+=(clock===0?0:dt)*(b.hit?.205:b.bounce?.091:.085)
+  const rate=broken(b)?.21+.49*smooth(b.age/.32):b.hit?.205:b.bounce?.091:.085
+  acc+=(clock===0?0:dt)*rate
   while(acc>=step&&!b.end){
-   const bounced=b.bounce
+   const bounced=b.bounce,grounded=b.grounded
    tick(b);acc-=step
+   if(!grounded&&b.grounded&&edged(b))strike(90,.13,.28)
    if(!bounced&&b.bounce)strike(109,.25,.83)
    if(b.hit&&impact!==b.hit.type){
     impact=b.hit.type
@@ -103,29 +106,29 @@ function frame(now){
   if(b.hit){
    const f=smooth(b.age/.125)
    aim.set(b.x+clamp(b.vx*.15,-.5,.5)*f,b.y+.095,b.z-1)
-   if(impact==='inside'||impact==='nick'||impact==='miss'){
+   if(edged(b))followEdge(camera,aim,b,ratio)
+   else if(broken(b))wicketCamera(camera,aim,b,ratio)
+   else if(impact==='miss'){
     const wicketPass=smooth((1.45-b.z)/1.15)*(1-smooth(-b.z/.7))
     camera.position.x-=wicketPass*.18
     aim.x-=wicketPass*.10
-   }
-   if(['block','pad','lbw','batpad','wood','played'].includes(impact)){
-    if(impact==='played'||impact==='wood'){
-     camera.position.set(mix(b.x-(impact==='played'?.18:0),-.77,f),mix(b.y+.05,.69,f),mix(b.z+.2,1.07,f))
-    }else{
-     camera.position.z+=f*.63;camera.position.y+=f*.15
-    }
-    aim.set(impact==='wood'||impact==='played'?0:b.x*.36,.51,Math.min(b.z-.4,0))
+   }else{
+    camera.position.z+=f*.63;camera.position.y+=f*.15
+    aim.set(b.x*.36,.51,Math.min(b.z-.4,0))
    }
   }
-  if(b.end){if(['keeper','slip','miss'].includes(b.end))strike(162,.23,.7);end()}
+  if(b.end){
+   hold+=dt
+   if(hold>=((broken(b)||edged(b)) ? .32 : 0)){
+    if(['keeper','slip','miss'].includes(b.end))strike(162,.23,.7)
+    end()
+   }
+  }
  }
  if(state==='end'){
   camera.position.set(-1.45,.75,5.24);aim.set(0,1.25,1.15)
  }
- for(let i=0;i<2;i++){
-  const m=bails[i],s=i?1:-1,t=['wood','played'].includes(b.hit?.type)?b.age:0
-  m.position.set(s*(bailOffset+t*2),bailHeight+t*(3+i)-4.9*t*t,-t*2);m.rotation.set(0,t*11,s*t*17)
- }
+ afterContact(b,state==='flight')
  $('readout').hidden=$('hint').hidden=state==='run'||!!b.bounce
  $('angle').textContent=Math.abs(b.seam)<.45?'Upright':Math.abs(b.seam).toFixed(0)+'° '+(b.seam<0?'out':'in')
  $('rpm').textContent=Math.round(Math.abs(b.rps)*60)+' rpm'
@@ -135,7 +138,7 @@ function frame(now){
  if(separating)depart(camera,b,clock,ratio)
  else if(state!=='run')hideBowler()
  lightPitch(state==='run'?Math.min(29,camera.position.z-1.6):state==='flight'?Math.max(0,b.z-1.6):0)
- renderer.clear();renderer.render(scene,camera);if(!separating&&state!=='run')foreground(renderer,b,ratio,state,time,state==='flight'?smooth((clock-.125)/.52):1)
+ renderer.clear();renderer.render(scene,camera);if(!separating&&state!=='run'&&!edged(b)&&!broken(b))foreground(renderer,b,ratio,state,time,state==='flight'?smooth((clock-.125)/.52):1)
  requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)
