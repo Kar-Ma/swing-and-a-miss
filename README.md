@@ -13,7 +13,7 @@ Use Node 22 and npm ci if dependencies are missing. Run npm run dev for Vite. Ru
 - world.js, people.js and ball.js generate the ground, characters and close foreground ball.
 - sound.js synthesises wind, impacts and footsteps. The crowd uses generated audio.
 
-This prototype uses an authored hand POV, a defensive shot and leave with a history-dependent guard, tuned swing and bounce, swept planes for contacts, simplified catch zones and an LBW check assuming a genuine shot. No scoring, video replay, cutter input, wear or reverse swing yet. Character motion and stadium are procedural. No public deployment.
+This prototype uses an authored hand POV, a defensive shot and leave with a history-dependent guard, tuned swing and bounce, swept planes for contacts, simplified catch zones and an LBW check assuming a genuine shot. Wear is visual only. There is no scoring, video replay, cutter input or reverse swing yet. Character motion and stadium are procedural. No public deployment.
 
 ## Second playtest
 
@@ -43,7 +43,7 @@ The Three.js rigs use bone hierarchies and weighted vertex deformation. The 21-j
 
 Run node rig-test.js for the joint and alignment checks. Run node motion-test.js for the standalone viewer controls at two viewport sizes. Run node bowler-test.js for the bowler and camera snapshots. These tests use local Chrome.
 
-## Local version history
+## Version history
 
 The Git repository tracks source, audio, dependency lockfile, tests and export scripts. The two standalone HTML files are rebuilt from source. Use git log --oneline --decorate to see checkpoints. The history begins with the working slow-release build.
 
@@ -51,6 +51,10 @@ The Git repository tracks source, audio, dependency lockfile, tests and export s
 - broadcast-camera restores the 2.54-second approach with the earlier players.
 - player-models keeps the 2.54-second approach and adds the revised players and catch views.
 - driving-release adds the new shoulder and wrist motion, textured model sections and tracking shadows. The Release tab magnifies 55 milliseconds around the live rig’s release. Run node release-test.js to check hand velocity, forward travel, launch alignment and follow-through.
+
+- leather-and-light adds the six-row leather ball, a rotatable ball view, contact shadows, soil and stadium reflections. See [visual research](ASSETS.md).
+
+The private [GitHub repository](https://github.com/Kar-Ma/swing-and-a-miss) preserves the source and checkpoint tags. Download both standalone files from [Releases](https://github.com/Kar-Ma/swing-and-a-miss/releases). The Motion study file opens directly in the ball view if its URL ends in `#ball`.
 
 To try an older version without touching this checkout, clone the bundle into a separate directory. For example, from the directory containing the bundle, run the following commands. Exports go one level above the cloned repository.
 
@@ -62,4 +66,4 @@ npm ci
 npm run export
 ```
 
-The bundle is a snapshot. Later commits stay in the local repository until a new bundle is created.
+The offline bundle is a snapshot. Push new commits and tags to origin and recreate the bundle when making a release.

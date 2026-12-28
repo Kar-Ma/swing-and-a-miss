@@ -2,7 +2,7 @@ import {bowl,hideBowler,centre,duration} from './bowler.js'
 import {scene,camera,renderer,lightPitch} from './world.js'
 import {pose,field} from './people.js'
 import {delivery,tick,smooth,clamp} from './sim.js'
-import {matchBall} from './ball.js'
+import {matchBall,turntable} from './ball.js'
 const $=id=>document.getElementById(id)
 const ball=matchBall();scene.add(ball)
 const frames=[],b=delivery()
@@ -14,23 +14,25 @@ while(!b.end){
 const pitch=frames.findIndex(f=>f.bounce),contact=frames.findIndex(f=>f.hit)
 let hand=false,t=.05,angle=-1.05,playing=true,speed=.5,tilt=.09,pointer=null
 let bowling=false
-let catching=''
+let catching='',studio=location.hash==='#ball'
 function tab(h,full=false,mode=''){
- catching=mode
+ studio=mode==='ball'
+ $('ball').setAttribute('aria-pressed',String(studio))
+ catching=studio?'':mode
  for(const name of ['keeper','slip'])$(name).setAttribute('aria-pressed',String(mode===name))
- angle=h?1.27:mode?.12:full?1.32:-1.05;bowling=full;hideBowler()
+ angle=studio?-.22:h?1.27:mode?.12:full?1.32:-1.05;bowling=full;hideBowler()
  $('bowler').setAttribute('aria-pressed',String(full))
 
  hand=h;t=0;play(true);size()
  $('batter').setAttribute('aria-pressed',String(!h&&!full&&!mode))
  $('hand').setAttribute('aria-pressed',String(h))
- $('hint').textContent=mode?'Drag to orbit the '+(mode==='slip'?'fielder':'keeper'):full?'Drag to orbit the bowler':h?'Drag to orbit the release':'Drag to orbit the batter'
+ $('hint').textContent=studio?'Drag to rotate the ball':mode?'Drag to orbit the '+(mode==='slip'?'fielder':'keeper'):full?'Drag to orbit the bowler':h?'Drag to orbit the release':'Drag to orbit the batter'
  renderer.domElement.style.cursor=h?'default':'grab'
 }
 function play(p){playing=p;$('play').textContent=p?'Pause':'Play'}
 $('batter').onclick=()=>tab(false)
 $('bowler').onclick=()=>tab(false,true)
-for(const name of ['keeper','slip'])$(name).onclick=()=>tab(false,false,name)
+for(const name of ['keeper','slip','ball'])$(name).onclick=()=>tab(false,false,name)
 $('hand').onclick=()=>tab(true)
 $('play').onclick=()=>play(!playing)
 $('rate').onclick=()=>{speed=speed===1?.25:speed*2;$('rate').textContent=speed+'×'}
@@ -46,10 +48,16 @@ function size(){
 }
 window.onresize=size;size()
 let before=0
+if(studio)tab(false,false,'ball')
 function draw(now){
- if(playing)t=(t+Math.min(60,now-before)*.001*speed/(catching?2.45:bowling?3.1:hand?1.18:4.7))%1
+ if(playing)t=(t+Math.min(60,now-before)*.001*speed/(studio?8:catching?2.45:bowling?3.1:hand?1.18:4.7))%1
  before=now
  $('scrub').value=Math.round(t*1000)
+ if(studio){
+  $('phase').textContent='Match ball'
+  turntable(renderer,camera.aspect,2*Math.PI*t,angle,tilt)
+  requestAnimationFrame(draw);return
+ }
  const index=Math.min(frames.length-1,Math.floor(t<.74?contact*t/.74:contact+(frames.length-contact)*(t-.74)/.26))
  const f=hand?frames[0]:frames[index]
  pose(f,hand?0:t*4.7);field(f)

@@ -46,7 +46,7 @@ export function stands({scene,mesh,group,box,rod,texture,rand}){
  seating.anisotropy=1
  const spectators=new T.MeshBasicMaterial({map:seating})
  spectators.onBeforeCompile=shader=>{
-  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>', 'diffuseColor *= texture2D(map, vMapUv, .58);')
+  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>', 'diffuseColor *= texture2D(map, vMapUv, .25);')
  }
  seating.wrapS=T.RepeatWrapping;seating.repeat.x=-4
  for(let tier=0;tier<2;tier++){

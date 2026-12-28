@@ -1,3 +1,5 @@
+import {impact as pitchContact} from './impact.js'
+import {ballWear} from './leather.js'
 import {duration,steps,actionTime,approach,depart,hideBowler} from './bowler.js'
 import {scene,camera,renderer,bails,vec,lightPitch} from './world.js'
 import {pose,field} from './people.js'
@@ -61,7 +63,6 @@ let impact=''
 const aim=vec()
 function frame(now){
  const dt=clamp((now-prev)/1000,0,.085);prev=now;time+=dt;clock+=dt
- let grip=0
  if(state==='intro'){
   camera.position.set(-.65+.09*Math.sin(time*.49),.72,5.55);aim.set(0,1.12,1)
   b.z=18.45
@@ -124,12 +125,12 @@ function frame(now){
  $('angle').textContent=Math.abs(b.seam)<.45?'Upright':Math.abs(b.seam).toFixed(0)+'° '+(b.seam<0?'out':'in')
  $('rpm').textContent=Math.round(Math.abs(b.rps)*60)+' rpm'
  bed(state==='flight'&&!b.hit?.7+Math.abs(b.rps)*.024:state==='run'?.22:0,state==='end'&&wicket(b.end)?Math.max(0,1-clock*.28):0)
- pose(b,time);field(b,time);if(state!=='run')camera.lookAt(aim)
+ pitchContact(b,state==='flight');ballWear(b.i+(b.bounce?1:0));pose(b,time);field(b,time);if(state!=='run')camera.lookAt(aim)
  const separating=state==='flight'&&clock<.125
  if(separating)depart(camera,b,clock,ratio)
  else if(state!=='run')hideBowler()
  lightPitch(state==='run'?Math.min(29,camera.position.z-1.6):state==='flight'?Math.max(0,b.z-1.6):0)
- renderer.clear();renderer.render(scene,camera);if(!separating&&state!=='run')foreground(renderer,b,ratio,state,time,grip,false,state==='flight'?smooth((clock-.125)/.52):1)
+ renderer.clear();renderer.render(scene,camera);if(!separating&&state!=='run')foreground(renderer,b,ratio,state,time,state==='flight'?smooth((clock-.125)/.52):1)
  requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)

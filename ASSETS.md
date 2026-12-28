@@ -12,13 +12,25 @@ The three [Mint cricket models](https://mint.gg/free-3d-cricket-models) below ar
 
 The [Cricket Batsman Character](https://mint.gg/free-3d-models/cricket-batsman-character) was inspected and omitted. Its bat, gloves and blue uniform share a single mid-stroke mesh.
 
-## Shortlist for replacing procedural motion
+## Leather and lighting
 
-No paid content is included. These are candidates for evaluation, with no verified retargeting to the game yet.
+The project uses only free assets. Both Poly Haven sources below carry the [CC0 dedication](https://polyhaven.com/license). All three files ship inside the standalone exports. No asset service, account or network is required to play.
 
-- [Krikey Cricket Sports India](https://www.krikey.ai/3d-motion-capture-animations-library/cricket-sports-india) lists a commercial FBX motion capture pack for $18. The named previews include Cricket Bowling, Cricket Hit and Cricket Catch. The page lists inconsistent totals. Confirm the included filenames, right-arm action and footwork before buying. No specific keeper gather or forward defence is confirmed.
-- [Cricket Player – Rigged on Fab](https://www.fab.com/listings/b4105894-5dcc-4195-ab39-282cb0e5100f) lists GLB and FBX, a humanoid rig and protective kit. Check for separate helmet, pads and glove meshes and game distribution rights before selecting a license.
-- [Animium Cricket Batting](https://animium.com/2020/09/cricket-batting-motion-capture) advertises a forward step and defensive stroke. Verify game licensing and the actual skeleton first.
-- [Player Motion cricket](https://playermotion.games/collections/cricket-animations) covers specialist keeper and slip motions. The publisher describes the animation as scripted, so this is a secondary option for missing actions.
+| File | Source | Use |
+| --- | --- | --- |
+| materials/leather_normal.jpg | [Leather Red 02](https://polyhaven.com/a/leather_red_02), OpenGL normal, 1K | Pebble relief and fine creases |
+| materials/leather_rough.jpg | [Leather Red 02](https://polyhaven.com/a/leather_red_02), roughness, 1K | Vary the width of reflections across the surface |
+| materials/stadium.hdr | [Stadium 01](https://polyhaven.com/a/stadium_01), Radiance HDR, 1K | Reflected light in both game cameras and the motion viewer |
 
-For a motion trial, retarget shoulders, spine, hips and feet first. Keep the existing bat targets and bowling grip. Align the front foot to the crease, then match the last finger contact to the simulation origin and velocity. Compare the motion in the Release and Bowler views before substituting it in gameplay. Keep purchased raw assets outside the public source history.
+The material is a visual approximation of a match ball. The source hide is a general leather scan. Its grain is scaled for a small sphere. A separate generated colour layer supplies oxblood dye, scratches and a worn gold stamp. [Three.js material documentation](https://threejs.org/docs/pages/MeshStandardMaterial.html) describes how roughness and normal maps interact with environment lighting.
+
+[Dukes’ production notes](https://www.dukescricket.com.au/dukes-production.htm) describe the hand stitching and finishing polish. [The Cricket Monthly](https://www.thecricketmonthly.com/story/1160615/how-kookaburra-balls-came-to-rule-the-world) describes the six rows. In leather.js each row uses 72 slightly irregular lengths of curved thread. That count and the seam height are artistic choices. The two secondary joins run at right angles. The normal and roughness maps blend into planar projections at both ends of the spin axis so the leather does not pinch as it turns.
+
+The less polished hemisphere loses a little sheen with each delivery. This is a visual cue for an over, with deliberately restrained wear. It changes no ball physics, wicket decisions or steering sensitivity. A useful next experiment would compare the contact patch against photographs of a ball after six real deliveries. [Research on cricket ball roughness and swing](https://purehost.bath.ac.uk/ws/portalfiles/portal/198051915/Practical_Perspective_of_Cricket_Ball_Swing.pdf) is a starting point for a longer spell.
+
+## Next free improvements, in priority order
+
+1. **Capture footwork and weight transfer.** No reusable free cricket-specific motion set with clear game distribution terms was verified in this search. Research-only motion libraries such as [SFU](https://mocap.cs.sfu.ca/) were excluded. [FreeMoCap](https://freemocap.org/) supports synchronized recording and offline import. With permission from a performer, record a delivery, forward defence and low gather from two fixed views. Include the feet, bat and top of the arm arc. Retain the custom fingertips, ball and bat targets so the contacts remain accurate.
+2. **Check the motion before retargeting.** Use [Blender motion paths](https://docs.blender.org/manual/en/latest/animation/motion_paths.html) to trace wrist speed through release and heel displacement during the front-foot plant. Match poses at back foot, front foot, handoff and recovery. Reject a take if the wrist stalls or the hand departs visibly from the simulated ball. Compare with release-test.js and rig-test.js.
+3. **Make the catchers react to different edges.** Record one low take, one chest-high take and a lateral step. Blend from the predicted intercept and preserve the existing catch-zone rules. Inspect both near and far hands from the side in the motion viewer.
+4. **Test motion on real phones.** The current renderer embeds high-frequency textures and a lighting capture. Check release frame time and seam readability on a physical phone before increasing geometry density. Reduce texture resolution first if loading or thermal performance is poor.

@@ -4,14 +4,32 @@ const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swi
 try{
 const p=await browser.newPage({viewport:{width:960,height:600}})
 const errors=[]
+p.on("console",m=>{if(m.type()==="error"||m.text().includes("INVALID_OPERATION"))errors.push(m.text().slice(0,300))})
 p.on('pageerror',e=>errors.push(e.message))
 await p.goto(new URL('../Motion study.html',import.meta.url).href)
 assert.deepEqual(errors,[])
 const snap=async (n,t)=>{
  await p.locator('#scrub').evaluate((e,t)=>{e.value=t;e.dispatchEvent(new Event('input'))},t)
  await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
+ if(n.startsWith('leather')||n==='mobileBall'){
+  const png=await p.locator('canvas').screenshot()
+  const fraction=await p.evaluate(async data=>{
+   const image=new Image()
+   image.src='data:image/png;base64,'+data
+   await image.decode()
+   const c=document.createElement('canvas').getContext('2d')
+   c.drawImage(image,0,0,100,100)
+   const pixels=c.getImageData(0,0,100,100).data
+   let count=0
+   for(let i=0;i<pixels.length;i+=4)if(pixels[i]>60&&pixels[i]>pixels[i+1]*1.6)count++
+   return count/10000
+  },png.toString('base64'))
+  assert(fraction>.08,'Leather missing from '+n)
+ }
  await p.screenshot({path:'../../work/'+n+'.png'})
 }
+await p.locator('#ball').click()
+await snap('leather',0);await snap('leatherSide',180)
 for(const mode of ['keeper','slip']){
  await p.locator('#'+mode).click()
  await snap(mode,110);await snap(mode+'Close',820)
@@ -31,6 +49,7 @@ await p.locator('#rate').click()
 assert.equal(await p.locator('#rate').textContent(),'1×')
 await p.setViewportSize({width:390,height:844})
 await snap('mobileHand',200)
+await p.locator('#ball').click();await snap('mobileBall',0)
 await p.locator('#batter').click()
 await snap('mobileStance',720)
 assert.deepEqual(errors,[])
