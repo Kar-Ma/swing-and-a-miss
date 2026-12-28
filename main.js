@@ -117,7 +117,7 @@ function frame(now){
   if(b.end){
    if(!hold&&['keeper','slip','miss','leave'].includes(b.end))strike(162,.23,.7)
    hold+=dt
-   if(hold>=((broken(b)||edged(b)||collecting(b)) ? .32 : 0)){
+   if(hold>=(receive(b,hold).dive?.54:(broken(b)||edged(b)||collecting(b))?.32:0)){
     end()
    }
   }

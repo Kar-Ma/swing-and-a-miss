@@ -61,6 +61,7 @@ The Git repository tracks source, audio, dependency lockfile, tests and export s
 - wicket-impact animates dislodged stumps and bails and follows grounded edges until they stop. In Motion study.html select Wicket and choose Bowled, Played on or Edge to scrub through examples. Run `node aftermath-test.js` and `node aftermath-test.js mobile` to check the sequence and reset.
 - bowler-end adds the second wicket and a standing umpire in the game. Run `node end-test.js` to check spacing, camera clearance and independent wicket transforms.
 - soft-hands adds padded keeping gloves and height-dependent catches. Select Keeper or Slip in the motion viewer and switch between Waist height and Low catch. Run `node catch-test.js` and `node catch-test.js mobile` for simulated keeper, slip and missed-bat takes.
+- diving-catches adds staggered steps, keeper and first-slip dives and a wider camera on diving catches. In Motion study select Keeper or Slip and then Dive. The second slip covers the play.
 
 The private [GitHub repository](https://github.com/Kar-Ma/swing-and-a-miss) preserves the source and checkpoint tags. Download both standalone files from [Releases](https://github.com/Kar-Ma/swing-and-a-miss/releases). The Motion study file opens directly in the ball view if its URL ends in `#ball`.
 

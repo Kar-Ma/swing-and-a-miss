@@ -23,7 +23,7 @@ small{font-size:12px}
 @media(max-width:600px){:is(#replays,#takes){bottom:74px}}
 </style>
 <header><b>Swing <em>&amp;</em> a Miss</b><nav><button id="batter" aria-pressed="true">Batter</button><button id="bowler" aria-pressed="false">Bowler</button><button id="hand" aria-pressed="false">Release</button><button id="keeper" aria-pressed="false">Keeper</button><button id="slip" aria-pressed="false">Slip</button><button id="ball" aria-pressed="false">Ball</button><button id="bat" aria-pressed="false">Bat</button><button id="wicket" aria-pressed="false">Wicket</button></nav></header>
-<nav id="takes" aria-label="Catch height" hidden><button id="waist" aria-pressed="true">Waist height</button><button id="low" aria-pressed="false">Low catch</button></nav>
+<nav id="takes" aria-label="Catch height" hidden><button id="waist" aria-pressed="true">Waist height</button><button id="low" aria-pressed="false">Low catch</button><button id="dive" aria-pressed="false">Dive</button></nav>
 <nav id="replays" aria-label="Wicket views" hidden><button id="still">Stumps</button><button id="bowled">Bowled</button><button id="played">Played on</button><button id="edge">Edge</button></nav>
 <footer><button id="play">Pause</button><div><section><span id="phase"></span><small id="hint">Drag to orbit the batter</small></section><input aria-label="Scrub movement" id="scrub" type="range" min="0" max="1000" value="0"></div><button id="rate">0.5×</button></footer>
 <script type="module" src="/motion.js"></script></html>

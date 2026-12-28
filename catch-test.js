@@ -16,6 +16,14 @@ await page.evaluate(async()=>{
  const {scene,camera,renderer,vec,lightPitch}=await import('/world.js')
  for(const el of document.querySelectorAll("body>*:not(canvas)"))el.style.display="none"
  const cases=[[0,-5.1,'keeper'],[2,-4.8,'slip'],[1,-18,'miss']]
+ for(const [i,s,dive] of [[0,-5.1,true],[2,-4.8,true],[3,-6.1,false]]){
+  const b=delivery(i,1)
+  while(!b.hit){if(!b.bounce)b.seam=s;tick(b)}
+  const snapshot=JSON.stringify(b),v=receive(b,0)
+  if(!!v.dive!==dive||JSON.stringify(b)!==snapshot)throw Error('Incorrect dive prediction')
+  while(!b.end)tick(b)
+  if(dive&&Math.abs(v.takeX-b.x)>.001)throw Error('Missed interception')
+ }
  window.renderTake=(id,t,side)=>{
   const [i,s,name]=cases[id],b=delivery(i,1)
   while(!b.end){if(!b.bounce)b.seam=s;tick(b)}

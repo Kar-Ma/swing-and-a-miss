@@ -65,7 +65,17 @@ function showReplay(){
  lightPitch(0);renderer.clear();renderer.render(scene,camera)
 }
 let batView=false,bowling=false,wicket=false
-let lowTake=false,catching='',studio=location.hash==='#ball'
+function diveClip(i,seam){
+ const shot=delivery(i,1),frames=[]
+ while(!shot.end){
+  if(!shot.bounce)shot.seam=seam
+  tick(shot)
+  if(shot.hit)frames.push({...shot})
+ }
+ return frames
+}
+const dives={keeper:diveClip(0,-5.1),slip:diveClip(2,-4.8)}
+let diving=false,lowTake=false,catching='',studio=location.hash==='#ball'
 function tab(h,full=false,mode=''){
  replay=examples.includes(mode)?mode:''
  if(replay)mode='wicket'
@@ -94,9 +104,10 @@ $('bowler').onclick=()=>tab(false,true)
 for(const name of ['keeper','slip','ball','bat','wicket'])$(name).onclick=()=>tab(false,false,name)
 for(const id of examples)$(id).onclick=()=>tab(false,false,id)
 $('still').onclick=()=>tab(false,false,'wicket')
-for(const id of ['waist','low'])$(id).onclick=()=>{
+for(const id of ['waist','low','dive'])$(id).onclick=()=>{
+ diving=id==='dive'
  lowTake=id==='low'
- for(const height of ['waist','low'])$(height).setAttribute('aria-pressed',String(height===id))
+ for(const height of ['waist','low','dive'])$(height).setAttribute('aria-pressed',String(height===id))
  t=0;play(true)
 }
 $('hand').onclick=()=>tab(true)
@@ -116,6 +127,9 @@ window.onresize=size;size()
 let before=0
 function openStudy(){
  const mode=location.hash.slice(1)
+ if(['keeper-dive','slip-dive'].includes(mode)){
+  tab(false,false,mode.split('-')[0]);$('dive').click();return
+ }
  if([...examples,'ball','keeper','slip','bat','wicket'].includes(mode))tab(false,false,mode)
  else if(!mode)tab(false)
 }
@@ -147,10 +161,21 @@ function draw(now){
   camera.position.set(d*Math.sin(angle)*Math.cos(tilt),y+d*Math.sin(tilt),d*Math.cos(angle)*Math.cos(tilt))
   camera.lookAt(0,y,0)
   $('phase').textContent=zoom>.74?'Bails':'Stumps'
+ }else if(catching&&diving){
+  const frames=dives[catching],u=clamp((t-.09)/.61)
+  const shot=receive(frames[Math.floor(u*(frames.length-1))],Math.max(0,(t-.70)*1.95))
+  field(shot,t*2.45)
+  ball.visible=u>.66
+  ball.position.set(shot.x,shot.y,shot.z)
+  ball.children[0].rotation.x=shot.spin
+  const x=catching==='keeper'?-.32:-1.55,d=Math.max(2.94,1.67/camera.aspect)
+  camera.position.set(x+d*Math.sin(angle)*Math.cos(tilt),.53+d*Math.sin(tilt),-7.15+d*Math.cos(angle)*Math.cos(tilt))
+  camera.lookAt(x,.53,-7.15)
+  $('phase').textContent=t<.23?'Set':t<.42?'Push off':t<.70?'Dive':t<.88?'Gather':'Landing'
  }else if(catching){
   const x=catching==='keeper'?0:-1.7
   const u=smooth((t-.18)/.64),d=Math.max(2.42,1.66/camera.aspect)
-  const shot=receive({...frames[contact],hit:{type:'nick'},x:x-.48*(1-u),y:.59+.41*Math.sin(u*Math.PI)-(lowTake?.49*u:0),z:1.7-8.7*u,vx:.607,vz:-11,grounded:false},(t-.82)*1.8)
+  const shot=receive({...frames[contact],hit:{type:'nick'},x:x+(catching==='keeper'?-.29:.27)-.48*(1-u),y:.59+.41*Math.sin(u*Math.PI)-(lowTake?.49*u:0),z:1.7-8.7*u,vx:.607,vz:-11,grounded:false},(t-.82)*1.8)
   field(shot,t*2.45)
   ball.visible=u>.7
   ball.position.set(shot.x,shot.y,shot.z)

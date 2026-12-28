@@ -53,6 +53,8 @@ for(const mode of ['keeper','slip']){
  await snap(mode+'Low',820)
  await snap(mode+'HeldLow',980)
  assert.equal(await p.locator('#phase').textContent(),'Held')
+ await p.locator('#dive').click()
+ for(const t of [340,490,580,640,700,780,960])await snap(mode+'Dive'+t,t)
  await p.locator('#waist').click()
 }
 await p.locator('#batter').click()

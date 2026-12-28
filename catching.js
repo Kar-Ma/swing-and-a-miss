@@ -91,8 +91,20 @@ function catchingHand(wrist,s,keeper){
  return {hand,fingers}
 }
 
+const shadeMap=texture(128,128,c=>{
+ const falloff=c.createRadialGradient(64,64,0,64,64,64)
+ falloff.addColorStop(0,'#1c130eff');falloff.addColorStop(1,'#1c130e00')
+ c.fillStyle=falloff;c.fillRect(0,0,128,128)
+})
+function groundShade(g,w,d){
+ const shade=mesh(g,new T.PlaneGeometry(w,d),new T.MeshBasicMaterial({map:shadeMap,transparent:true,depthWrite:false}))
+ shade.rotation.x=-Math.PI/2
+ shade.castShadow=shade.receiveShadow=false
+ return shade
+}
 export function catcher(scene,x,{torso,head,shoe}){
  const keeper=x===0,g=group(scene),body=rig(g),arms=[]
+ const shadow=groundShade(g,1.9,.94)
  const waist=body.bone(g,'Pelvis'),chest=body.bone(waist,'Spine'),neck=body.bone(chest,'Head',0,.52,.039)
  torso(chest);head(neck,keeper,keeper?1:x<-2?2:0)
  for(const s of [-1,1]){
@@ -106,7 +118,7 @@ export function catcher(scene,x,{torso,head,shoe}){
    form(shell,ivory,[[-.195,0,0],[-.193,.061,.041],[-.15,.077,.05],[.096,.089,.057],[.168,.082,.054],[.189,.068,.04],[.193,0,0]])
    for(let i=-2;i<=2;i++)orb(shell,0xeee7d6,.03*i,-.02,.05-.004*i*i,.017,.155,.014)
   }
-  arms.push({s,shoulder,elbow,wrist,hip,knee,ankle,guard,dress,...catchingHand(wrist,s,keeper)})
+  arms.push({shade:groundShade(g,.38,.53),s,shoulder,elbow,wrist,hip,knee,ankle,guard,dress,...catchingHand(wrist,s,keeper)})
  }
  body.bind()
  const fitLegs=trousers(waist,arms,20)
@@ -133,14 +145,40 @@ export function catcher(scene,x,{torso,head,shoe}){
   const scoop=smooth((.21-height)/.155)
   const high=smooth((height-.53)/.4)
   const low=smooth((.46-height)/.38)
-  g.position.set(x+q*.87,0,-7.42)
-  waist.position.set(.058*q+shift,(keeper?.651:.709)+settle+.027*bounce-.061*load+.15*high-(keeper?.201:.259)*low-.044*scoop,-.063+.06*scoop)
-  chest.rotation.set(.68+.09*load-.21*high+.32*low+.2*scoop,-.081*x*(1-reach)+.07*q,-.12*q-shift*.9,'YXZ')
-  orient(neck,rotation(.04+.09*load-.16*high+.47*low+.18*scoop,Math.atan2(b.x-g.position.x,Math.max(1.4,b.z+7.4)),0))
-  for(const {s,hip,knee,ankle,shoulder,elbow,wrist,guard,fingers,cup,dress} of arms){
-   const foot=vec(.316*s-.108*q,.098,-.006+s*.03).add(g.position)
-   solve(hip,knee,ankle,foot,vec(.71*s,0,1))
-   orient(ankle,rotation(0,.37*s,0))
+  // Load the far leg first. The hips travel less than the hands on a dive.
+  const dive=take&&b.dive,dir=Math.sign(target-x)||1
+  const p=clamp((1.7-b.z)/8.57)
+  const launch=dive?smooth((p-.25)/.75):0
+  const bank=dive?smooth((p-.31)/.69):0
+  const land=dive?smooth((b.elapsed||0)/.42):0
+  const push=dive?Math.sin(Math.PI*clamp((p-.07)/.52)):0
+  const stretch=dive?Math.sin(Math.PI*clamp((p-.29)/.87)):0
+  const travel=dive?(target-x-dir*(.71-.024*land))*launch:q*.87
+  g.position.set(x+travel,0,-7.42)
+  shadow.position.set(dir*bank*.09,.007,.08)
+  shadow.material.opacity=bank*(.31+.35*land)
+  const base=(keeper?.651:.709)+settle+.027*bounce-.061*load+.15*high-(keeper?.201:.259)*low-.044*scoop
+  waist.position.set(mix(.058*q+shift,0,bank)-dir*.05*push,mix(base,.222-.052*land,launch)-.09*push+.095*stretch,-.063+.06*scoop+.112*bank)
+  waist.rotation.z=-dir*(.94+.34*land)*bank
+  chest.rotation.set(mix(.68+.09*load-.21*high+.32*low+.2*scoop,.39,bank),-.081*x*(1-reach)+.07*q+dir*.59*bank,mix(-.12*q-shift*.9,-dir*(.45-.43*land),bank),'ZXY')
+  neck.position.z=.039-.105*bank
+  orient(neck,rotation(mix(.04+.09*load-.16*high+.47*low+.18*scoop,.095,bank),Math.atan2(b.x-g.position.x,Math.max(1.4,b.z+7.4)),-dir*.91*bank))
+  for(const {shade,s,hip,knee,ankle,shoulder,elbow,wrist,guard,fingers,cup,dress} of arms){
+   const lead=s===dir
+   const stride=smooth((p-(lead?.11:.46))/.42)
+   const lift=Math.sin(Math.PI*stride)*Math.min(1,Math.abs(target-x)*2.8)*near
+   const toe=dive?smooth((p-(lead?.22:.48))/(lead?.67:.51)):0
+   const foot=vec(x+.316*s+(dive?0:stride*clamp(target-x,-1,1)*near*.82),.098+(dive?0:.095*lift),-7.426+s*.03)
+   if(dive){
+    foot.x=mix(foot.x,g.position.x-dir*(lead?.688:.81),toe)
+    foot.y+=toe*(lead?.028+.113*(1-land):.39-.23*land)+.075*Math.sin(Math.PI*toe)
+    foot.z-=toe*(lead?.28:.12)
+   }
+   solve(hip,knee,ankle,foot,vec(.71*s*(1-bank),-dir*s*.19*bank,1))
+   shade.position.copy(point(ankle)).sub(g.position)
+   shade.material.opacity=.58*(1-smooth((shade.position.y-.10)/.18))
+   shade.position.y=.008
+   orient(ankle,rotation(.2*lift+.55*toe,.37*s,-dir*1.25*toe))
    if(guard){
     const up=point(knee).sub(point(ankle)).normalize()
     orient(guard,new T.Quaternion().setFromUnitVectors(vec(0,1,0),up).multiply(rotation(0,s*.14,0)))
@@ -148,10 +186,13 @@ export function catcher(scene,x,{torso,head,shoe}){
    // Anchor a point on the palm to the ball, then solve back to the elbow.
    // For a grass-height chance the hands flatten under it, palms up.
    const turn=rotation(-.82-.51*low+.24*high,-s*(.46+.20*close),-s*(.87-.46*low+.22*high))
+   const top=s!==dir
+   const roll=dir*bank*(top?.54:-.08)
+   turn.premultiply(rotation(0,0,-roll))
    const gap=(keeper?.069:.054)+.006*low+.032*(1-reach)-.023*close
-   const pocket=vec(s*gap+q*.13+shift,height-.029+.014*high,.59-.07*reach-.113*close).add(g.position)
+   const pocket=vec(s*gap*Math.cos(roll)+mix(q*.13+shift,target-g.position.x,bank),height-.029+.014*high+bank*(top?.06:.01),.59-.07*reach-.113*close).add(g.position)
    const targetWrist=pocket.sub(vec(0,keeper?-.11:-.095,keeper?.04:.028).applyQuaternion(turn))
-   solve(shoulder,elbow,wrist,targetWrist,vec(s*(.89-.94*low),-.58,-.8+1.57*low))
+   solve(shoulder,elbow,wrist,targetWrist,vec(s*(.89-.94*low)*(1-bank)-dir*.51*bank,mix(-.58,top?-.46:.16,bank),mix(-.8+1.57*low,.92,bank)))
    orient(wrist,turn)
    fingers.rotation.x=-.11-.54*close
    dress()

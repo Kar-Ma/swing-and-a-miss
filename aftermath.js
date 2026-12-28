@@ -1,6 +1,6 @@
 import {scene,stumps,bails,bailHeight,bailOffset} from './world.js'
 import {matchBall} from './ball.js'
-import {clamp,smooth,mix} from './sim.js'
+import {clamp,smooth,mix,tick} from './sim.js'
 
 const ball=matchBall()
 scene.add(ball)
@@ -47,11 +47,27 @@ export function wicketPose(t,x=0,height=.45){
 
 // Keep the seam on a world-space ball once the bat has changed its direction.
 export const collecting=b=>b.hit?.type==='miss'
+// Predict the interception once, after steering ends. Only the presentation
+// uses this copy. In particular a ball that falls short stays a dot ball.
+const chances=new WeakMap()
+function chance(b){
+ if(!chances.has(b.hit)){
+  const copy={...b,hit:{...b.hit}}
+  while(!copy.end&&copy.age<1)tick(copy)
+  const offset=copy.end==='keeper'?copy.x:copy.end==='slip'?copy.x+1.7:0
+  chances.set(b.hit,{takeX:copy.x,dive:Math.abs(offset)>(copy.end==='keeper'?.69:.56),dir:Math.sign(offset)})
+ }
+ return chances.get(b.hit)
+}
 export function receive(b,hold){
+ if(b.hit?.type==='nick'&&b.hit.z&&!b.grounded){
+  const plan=chance(b)
+  if(plan.dive)b={...b,...plan,elapsed:hold}
+ }
  if(b.grounded||(!collecting(b)&&b.hit?.type!=='nick')||Math.abs(b.x)>1.9||b.z> -6.4)return b
  // Slow into the palms, then let the arms absorb the remaining travel.
  const gather=smooth(hold/.27)
- return {...b,gather,takeX:b.x+b.vx*Math.max(0,b.z+7)/-b.vz,y:b.y+.067*gather,z:b.z+.13*smooth((-6.4-b.z)/.6)-.113*gather}
+ return {...b,gather,takeX:b.takeX??b.x+b.vx*Math.max(0,b.z+7)/-b.vz,y:b.y+.067*gather,z:b.z+.13*smooth((-6.4-b.z)/.6)-.113*gather}
 }
 export function afterContact(b,flying){
  const wood=broken(b)
@@ -72,8 +88,17 @@ export function followEdge(camera,aim,b,ratio){
  const clear=smooth((1.68-b.z)/.88)*(1-smooth(-b.z/1.26))
  const side=sign*(.06*smooth(age/.05)+.12*f)+clear*(outside?-.04:-.32)
  camera.position.set(b.x+side,b.y+.054+f*(.14+.15*down),b.z+distance)
+ const wide=b.dive?smooth((-b.z-3.1)/3.7):0
+ if(wide){
+  camera.position.z+=wide*(ratio<.85?1.32:1.04)
+  camera.position.y+=wide*.32
+  camera.position.x-=wide*side
+ }
  // Bias upward at contact to match the low ball in the incoming view.
  aim.set(b.x,Math.max(.041,b.y)+mix(.052,.067,f),b.z)
+ if(wide){
+  aim.x-=b.dir*wide*(ratio<.85?.34:.53);aim.y+=wide*.115
+ }
 }
 export function wicketCamera(camera,aim,b,ratio){
  const t=smooth(b.age/.59)
