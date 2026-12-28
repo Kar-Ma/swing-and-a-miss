@@ -13,26 +13,27 @@ while(!b.end){
 }
 const pitch=frames.findIndex(f=>f.bounce),contact=frames.findIndex(f=>f.hit)
 let hand=false,t=.05,angle=-1.05,playing=true,speed=.5,tilt=.09,pointer=null
-let bowling=false
+let bowling=false,wicket=false
 let catching='',studio=location.hash==='#ball'
 function tab(h,full=false,mode=''){
+ wicket=mode==='wicket'
  studio=mode==='ball'
  $('ball').setAttribute('aria-pressed',String(studio))
- catching=studio?'':mode
- for(const name of ['keeper','slip'])$(name).setAttribute('aria-pressed',String(mode===name))
- angle=studio?-.22:h?1.27:mode?.12:full?1.32:-1.05;bowling=full;hideBowler()
+ catching=studio||wicket?'':mode
+ for(const name of ['keeper','slip','wicket'])$(name).setAttribute('aria-pressed',String(mode===name))
+ tilt=.09;angle=wicket?2.88:studio?.67:h?1.27:mode?.12:full?1.32:-1.05;bowling=full;hideBowler()
  $('bowler').setAttribute('aria-pressed',String(full))
 
  hand=h;t=0;play(true);size()
  $('batter').setAttribute('aria-pressed',String(!h&&!full&&!mode))
  $('hand').setAttribute('aria-pressed',String(h))
- $('hint').textContent=studio?'Drag to rotate the ball':mode?'Drag to orbit the '+(mode==='slip'?'fielder':'keeper'):full?'Drag to orbit the bowler':h?'Drag to orbit the release':'Drag to orbit the batter'
+ $('hint').textContent=wicket?'Drag to orbit the stumps':studio?'Drag to rotate the ball':mode?'Drag to orbit the '+(mode==='slip'?'fielder':'keeper'):full?'Drag to orbit the bowler':h?'Drag to orbit the release':'Drag to orbit the batter'
  renderer.domElement.style.cursor=h?'default':'grab'
 }
 function play(p){playing=p;$('play').textContent=p?'Pause':'Play'}
 $('batter').onclick=()=>tab(false)
 $('bowler').onclick=()=>tab(false,true)
-for(const name of ['keeper','slip','ball'])$(name).onclick=()=>tab(false,false,name)
+for(const name of ['keeper','slip','ball','wicket'])$(name).onclick=()=>tab(false,false,name)
 $('hand').onclick=()=>tab(true)
 $('play').onclick=()=>play(!playing)
 $('rate').onclick=()=>{speed=speed===1?.25:speed*2;$('rate').textContent=speed+'×'}
@@ -48,9 +49,9 @@ function size(){
 }
 window.onresize=size;size()
 let before=0
-if(studio)tab(false,false,'ball')
+if(['ball','keeper','slip','wicket'].includes(location.hash.slice(1)))tab(false,false,location.hash.slice(1))
 function draw(now){
- if(playing)t=(t+Math.min(60,now-before)*.001*speed/(studio?8:catching?2.45:bowling?3.1:hand?1.18:4.7))%1
+ if(playing)t=(t+Math.min(60,now-before)*.001*speed/(studio||wicket?8:catching?2.45:bowling?3.1:hand?1.18:4.7))%1
  before=now
  $('scrub').value=Math.round(t*1000)
  if(studio){
@@ -62,7 +63,14 @@ function draw(now){
  const f=hand?frames[0]:frames[index]
  pose(f,hand?0:t*4.7);field(f)
  ball.children[0].rotation.x=f.spin;ball.visible=!hand;ball.position.set(f.x,f.y,f.z+.036*smooth((3.5-f.z)/1.75))
- if(catching){
+ if(wicket){
+  ball.visible=false
+  const zoom=smooth((.5-.5*Math.cos(t*2*Math.PI)-.12)/.76)
+  const d=(1.54-1.08*zoom)*Math.max(1,.54/camera.aspect),y=.36+.31*zoom
+  camera.position.set(d*Math.sin(angle)*Math.cos(tilt),y+d*Math.sin(tilt),d*Math.cos(angle)*Math.cos(tilt))
+  camera.lookAt(0,y,0)
+  $('phase').textContent=zoom>.74?'Bails':'Stumps'
+ }else if(catching){
   const x=catching==='keeper'?0:-1.7
   const u=smooth((t-.18)/.64),d=Math.max(2.42,1.66/camera.aspect)
   const shot={...frames[contact],hit:{type:'nick'},x:x-.48*(1-u),y:.59+.41*Math.sin(u*Math.PI),z:1.7-8.57*u,vx:.616,vz:-11}

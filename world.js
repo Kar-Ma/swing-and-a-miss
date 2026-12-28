@@ -103,14 +103,46 @@ const strip=ground(wicket,3.66,24.12,.004,10.06)
 strip.material.bumpMap=wicket;strip.material.bumpScale=.0006;strip.material.roughness=.94
 import {stands} from './terraces.js'
 stands({scene,mesh,group,box,rod,texture,rand})
-export const bails=[]
-for(let j of [-1,0,1]){
- const x=j*.095
- rod(scene,0xffdc91,[x,0,0],[x,.711,0],.019,.019)
- for(const y of [.22,.48,.66])rod(scene,0x135353,[x,y,0],[x,y+.038,0],.0196)
+// Law 8. Distances in metres, origin at the foot of middle stump.
+export const bails=[],bailHeight=.7062,bailOffset=.0549
+const wood=texture(256,1024,(ctx,w,h)=>{
+ ctx.fillStyle='#edc68e';ctx.fillRect(0,0,w,h)
+ for(let i=0;i<320;i++){
+  const x=i*.8
+  ctx.strokeStyle=i%3?'#8f572517':'#fff4d634'
+  ctx.lineWidth=.6+1.1*Math.sin(i*37)**2
+  ctx.beginPath();ctx.moveTo(x,0)
+  ctx.bezierCurveTo(x+4*Math.sin(i),300,x+6*Math.cos(i*.05),720,x,h);ctx.stroke()
+ }
+ for(const y of [265,701]){
+  ctx.fillStyle='#19423e'
+  for(const [dy,d] of [[-21,3],[-13,26],[18,3]])ctx.fillRect(0,y+dy,w,d)
+ }
+})
+const ash=new T.MeshStandardMaterial({map:wood,roughness:.5})
+for(const x of [-.0953,0,.0953]){
+ const g=new T.CylinderGeometry(.019,.019,.7112,64,32,true)
+ const v=g.attributes.position
+ // Pack the upper rings into a rounded crown with a horizontal bail seat.
+ for(let i=0;i<v.count;i++){
+  const row=Math.floor(i/65),a=row*Math.PI/62
+  const dx=v.getX(i)*Math.sin(a),z=v.getZ(i)*Math.sin(a)
+  const seat=.7062-Math.sqrt(Math.max(0,.005**2-z*z))+Math.max(0,Math.abs(z)-.005)*4
+  const y=row===32?0:Math.min(.6922+.019*Math.cos(a),seat)
+  v.setXYZ(i,dx,y,z);g.attributes.uv.setY(i,y/.7112)
+ }
+ g.computeVertexNormals();mesh(scene,g,ash,x)
 }
-for(const x of [-.0475,.0475]){
- const g=group(scene,x,.72,0);rod(g,0xfed48a,[-.053,0,0],[.053,0,0],.009);rod(g,0xc9792d,[-.031,0,0],[.031,0,0],.016)
+for(const s of [-1,1]){
+ const g=group(scene,s*bailOffset,bailHeight,0)
+ // A short inner spigot and a longer outer one, with turned shoulders.
+ const profile=[[0,0],[.005,0],[.005,.0205],[.009,.0205],[.011,.023],[.011,.072],[.009,.0745],[.005,.0745],[.005,.1095],[0,.1095]]
+ const bail=mesh(g,new T.LatheGeometry(profile.map(([r,u])=>new T.Vector2(r,u-.05475)),32),0xeab574)
+ bail.rotation.z=-s*Math.PI/2
+ for(const u of [.026,.069]){
+  const a=s*(u-.05475)
+  rod(g,0x965827,[a-.0007,0,0],[a+.0007,0,0],.0111,.0111,32)
+ }
  bails.push(g)
 }
 // Bake untextured stadium pieces into a single draw call.

@@ -7,6 +7,12 @@ function load(name){
  const [vertices,faces,jpg]=data[name==='helmet'?'cap':name]
  const decode=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0)).buffer
  const geo=new T.BufferGeometry(),buf=new T.InterleavedBuffer(new Float32Array(decode(vertices)),8)
+ // Tuck the scanned neckline into the shirt on the back of the head.
+ if(name==='hair')for(let k=0;k<buf.array.length;k+=8){
+  const narrow=T.MathUtils.smoothstep(-buf.array[k+1],.068,.117)*(1-T.MathUtils.smoothstep(buf.array[k+2],.01,.066))
+  buf.array[k]*=1-.57*narrow
+  buf.array[k+2]*=1-.51*narrow
+ }
  if(name==='helmet'){
   for(let i=0;i<buf.count;i++){
    const k=i*8

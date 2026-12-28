@@ -1,7 +1,6 @@
 import {impact as pitchContact} from './impact.js'
-import {ballWear} from './leather.js'
 import {duration,steps,actionTime,approach,depart,hideBowler} from './bowler.js'
-import {scene,camera,renderer,bails,vec,lightPitch} from './world.js'
+import {scene,camera,renderer,bails,bailHeight,bailOffset,vec,lightPitch} from './world.js'
 import {pose,field} from './people.js'
 import {foreground} from './ball.js'
 import {runUp,hush,silence} from './radio.js'
@@ -119,13 +118,13 @@ function frame(now){
  }
  for(let i=0;i<2;i++){
   const m=bails[i],s=i?1:-1,t=['wood','played'].includes(b.hit?.type)?b.age:0
-  m.position.set(s*(.0475+t*2),.72+t*(3+i)-4.9*t*t,-t*2);m.rotation.set(0,t*11,s*t*17)
+  m.position.set(s*(bailOffset+t*2),bailHeight+t*(3+i)-4.9*t*t,-t*2);m.rotation.set(0,t*11,s*t*17)
  }
  $('readout').hidden=$('hint').hidden=state==='run'||!!b.bounce
  $('angle').textContent=Math.abs(b.seam)<.45?'Upright':Math.abs(b.seam).toFixed(0)+'° '+(b.seam<0?'out':'in')
  $('rpm').textContent=Math.round(Math.abs(b.rps)*60)+' rpm'
  bed(state==='flight'&&!b.hit?.7+Math.abs(b.rps)*.024:state==='run'?.22:0,state==='end'&&wicket(b.end)?Math.max(0,1-clock*.28):0)
- pitchContact(b,state==='flight');ballWear(b.i+(b.bounce?1:0));pose(b,time);field(b,time);if(state!=='run')camera.lookAt(aim)
+ pitchContact(b,state==='flight');pose(b,time);field(b,time);if(state!=='run')camera.lookAt(aim)
  const separating=state==='flight'&&clock<.125
  if(separating)depart(camera,b,clock,ratio)
  else if(state!=='run')hideBowler()

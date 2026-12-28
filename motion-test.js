@@ -30,6 +30,8 @@ const snap=async (n,t)=>{
 }
 await p.locator('#ball').click()
 await snap('leather',0);await snap('leatherSide',180)
+await p.locator('#wicket').click()
+await snap('wicket',0);await snap('bails',500)
 for(const mode of ['keeper','slip']){
  await p.locator('#'+mode).click()
  await snap(mode,110);await snap(mode+'Close',820)
@@ -50,6 +52,7 @@ assert.equal(await p.locator('#rate').textContent(),'1×')
 await p.setViewportSize({width:390,height:844})
 await snap('mobileHand',200)
 await p.locator('#ball').click();await snap('mobileBall',0)
+assert.ok(await p.locator('nav').evaluate(n=>n.getBoundingClientRect().right<=innerWidth))
 await p.locator('#batter').click()
 await snap('mobileStance',720)
 assert.deepEqual(errors,[])

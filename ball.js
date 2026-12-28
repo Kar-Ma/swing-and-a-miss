@@ -22,8 +22,9 @@ export function foreground(renderer,b,ratio,state,time,pull){
  const dist=intro?d*(ratio<1.12?Math.max(1.57,ratio*3.1):1.31):d*(2-.29*pull+.24*towardsBat)
  const down=intro?(ratio<1.12?.446:.46):.547+.007*pull+.23*towardsBat
  mount.position.set(intro&&ratio>=1.12?-dist*.414*ratio*.55:0,-dist*.414*down,-dist)
- mount.rotation.set(-.12,b.seam*.01745,intro?-.28:-b.seam*.018)
- ball.rotation.x=intro?time*.26:b.spin
+ if(intro)mount.rotation.set(-.07,.62+Math.atan(-mount.position.x/dist),-.17,'YXZ')
+ else mount.rotation.set(-.12,b.seam*.01745,-b.seam*.018,'XYZ')
+ ball.rotation.x=intro?.13+.055*Math.sin(time*.74):b.spin
  renderer.clearDepth();renderer.render(view,lens)
 }
 export function turntable(renderer,ratio,spin,yaw,pitch){

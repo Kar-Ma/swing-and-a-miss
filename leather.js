@@ -14,8 +14,8 @@ function map(url){
 }
 const normal=map(relief),roughness=map(gloss)
 function stamp(c,x,y,angle){
- c.save();c.translate(x,y);c.rotate(angle)
- c.strokeStyle=c.fillStyle='#edbf72'
+ c.save();c.translate(x,y);c.rotate(angle);c.scale(2.78,2.78)
+ c.strokeStyle=c.fillStyle='#ffd381'
  for(const r of [78,84]){
   c.lineWidth=r===78?1.6:3;c.beginPath();c.arc(0,0,r,0,tau);c.stroke()
  }
@@ -31,25 +31,11 @@ const hide=texture(2048,1024,(c,w,h)=>{
  c.fillStyle=shade;c.fillRect(0,0,w,h)
  for(let i=0;i<2200;i++){
   const x=random()*w,y=random()*h,r=random()*48+3,g=c.createRadialGradient(x,y,0,x,y,r)
-  g.addColorStop(0,random()<.58?'#40061622':'#f2614822');g.addColorStop(1,'#7b151800')
+  g.addColorStop(0,random()<.58?'#4006160b':'#f261480c');g.addColorStop(1,'#7b151800')
   c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)
  }
- stamp(c,523,712,-Math.PI/2)
- stamp(c,1516,299,Math.PI/2)
- // Dirt, shallow grazing scratches and a few exposed fibres.
- for(let i=0;i<230;i++){
-  const x=random()*w,y=random()*h
-  c.save();c.translate(x,y);c.rotate(random()*tau)
-  const length=random()**3*65+2
-  for(let j=0;j<8;j++){
-   c.strokeStyle=random()<.22?'#49121572':'#f1a66d49'
-   c.lineWidth=.25+random()*1.7;c.beginPath()
-   c.moveTo(random()*9,j*1.1);c.quadraticCurveTo(length*.45,j*1.15+1,random()*length,j*1.17+2);c.stroke()
-  }
-  c.restore()
- }
  for(let i=0;i<88000;i++){
-  c.fillStyle=random()<.55?'#3b031750':'#f69d7147'
+  c.fillStyle=random()<.55?'#3b03171d':'#f69d711a'
   c.fillRect(random()*w,random()*h,random()*2+.45,random()*1.9+.38)
  }
 })
@@ -62,7 +48,7 @@ function panels(){
   const v=j*2/M-1,lat=v*(.35+1.22079632679*Math.abs(v)),x=R*Math.sin(lat)
   for(let i=0;i<=N;i++){
    const a=tau*i/N,y=Math.cos(a),z=Math.sin(a)
-   const joint=Math.exp(-(((x>0?z*.707+y*.707:y*.707-z*.707)*R*Math.cos(lat)/.00053)**2))*Math.min(1,Math.abs(x)/.006)
+   const joint=Math.exp(-(((x>0?y:z)*R*Math.cos(lat)/.00053)**2))*Math.min(1,Math.abs(x)/.006)
    const r=R+profile(x)-joint*.00023
    pos.push(x*r/R,Math.cos(lat)*r*y,Math.cos(lat)*r*z)
    uv.push(i/N,.5+lat/Math.PI)
@@ -82,20 +68,24 @@ function panels(){
  }
  return g
 }
-const wear={value:0}
-export function ballWear(n){wear.value=Math.min(1,n/6)}
+// Project the foil in the tangent plane at the centre of one leather quarter.
+const foil=texture(512,512,c=>stamp(c,256,256,0))
 export function buildBall(ball){
- const mat=new T.MeshStandardMaterial({map:hide,vertexColors:true,normalMap:normal,normalScale:new T.Vector2(.82,.82),roughnessMap:roughness,roughness:.7})
+ const mat=new T.MeshPhysicalMaterial({clearcoat:.56,clearcoatRoughness:.2,map:hide,vertexColors:true,normalMap:normal,normalScale:new T.Vector2(.34,.34),roughnessMap:roughness,roughness:.7})
  mat.onBeforeCompile=shader=>{
-  shader.uniforms.scuff=wear
+  shader.uniforms.foil={value:foil}
   // Blend to a tangent plane near the spin axis where spherical UVs pinch.
-  shader.vertexShader='varying vec2 endGrain;\n'+shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n endGrain = position.yz*9.0 + vec2(.5);')
-  shader.fragmentShader='varying vec2 endGrain;\n'+shader.fragmentShader
+  shader.vertexShader='varying vec2 endGrain; varying vec3 panel;\n'+shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n panel=position/.036; endGrain = position.yz*9.0 + vec2(.5);')
+  shader.fragmentShader='varying vec2 endGrain; varying vec3 panel;\n'+shader.fragmentShader
    .replace('#include <map_fragment>',`
     #include <map_fragment>
     float cap = smoothstep(.29,.418,abs(vMapUv.y-.5));
     vec3 pole = texture2D(map,vec2(.02,.015)+endGrain*vec2(.2,.24)).rgb;
     diffuseColor.rgb=mix(diffuseColor.rgb,pole*vColor.rgb,cap);
+    vec2 printUV=vec2((panel.x+panel.z)*.707107,panel.y)/.83+.5;
+    vec4 stamp=texture2D(foil,printUV);
+    float gold=stamp.a*step(1.2,panel.z-panel.x);
+    diffuseColor.rgb=mix(diffuseColor.rgb,stamp.rgb,gold);
    `)
    .replace('#include <normal_fragment_maps>',`
     vec3 sideBump=texture2D(normalMap,vNormalMapUv).xyz*2.-1.;
@@ -105,11 +95,10 @@ export function buildBall(ball){
     vec2 rotated=vec2(dot(tipBump.xy,vec2(-radial.y,radial.x)),sign(.5-vMapUv.y)*dot(tipBump.xy,radial));
     normal=normalize(tbn*vec3(mix(sideBump.xy,rotated,cap)*normalScale,mix(sideBump.z,tipBump.z,cap)));
    `)
-  shader.fragmentShader='uniform float scuff;\n'+shader.fragmentShader.replace('#include <roughnessmap_fragment>',`
+  shader.fragmentShader='uniform sampler2D foil;\n'+shader.fragmentShader.replace('#include <roughnessmap_fragment>',`
    float pore=mix(texture2D(roughnessMap,vRoughnessMapUv).g,texture2D(roughnessMap,endGrain).g,cap);
-   float dry=1.0-smoothstep(.48,.52,vMapUv.y);
-   float roughnessFactor=clamp(.19+.45*pore+dry*(.078+.085*scuff),.31,.74);
-   diffuseColor.rgb*=1.0+.68*(pore-.5)+scuff*dry*.11;
+   float roughnessFactor=mix(.18+.21*pore,.32,gold);
+   diffuseColor.rgb*=1.0+.24*(pore-.5);
   `)
  }
  mesh(ball,panels(),mat)

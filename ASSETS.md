@@ -22,11 +22,19 @@ The project uses only free assets. Both Poly Haven sources below carry the [CC0 
 | materials/leather_rough.jpg | [Leather Red 02](https://polyhaven.com/a/leather_red_02), roughness, 1K | Vary the width of reflections across the surface |
 | materials/stadium.hdr | [Stadium 01](https://polyhaven.com/a/stadium_01), Radiance HDR, 1K | Reflected light in both game cameras and the motion viewer |
 
-The material is a visual approximation of a match ball. The source hide is a general leather scan. Its grain is scaled for a small sphere. A separate generated colour layer supplies oxblood dye, scratches and a worn gold stamp. [Three.js material documentation](https://threejs.org/docs/pages/MeshStandardMaterial.html) describes how roughness and normal maps interact with environment lighting.
+The material is a visual approximation of a match ball. The source hide is a general leather scan. Its grain is scaled for a small sphere. A separate generated colour layer supplies red dye and faint pigment variation. A tangent-plane projection centres the original XI foil stamp on one quarter of the cover. The clear coat preserves a sharp highlight above the fine grain. [Three.js material documentation](https://threejs.org/docs/pages/MeshStandardMaterial.html) describes how roughness and normal maps interact with environment lighting.
 
 [Dukes’ production notes](https://www.dukescricket.com.au/dukes-production.htm) describe the hand stitching and finishing polish. [The Cricket Monthly](https://www.thecricketmonthly.com/story/1160615/how-kookaburra-balls-came-to-rule-the-world) describes the six rows. In leather.js each row uses 72 slightly irregular lengths of curved thread. That count and the seam height are artistic choices. The two secondary joins run at right angles. The normal and roughness maps blend into planar projections at both ends of the spin axis so the leather does not pinch as it turns.
 
-The less polished hemisphere loses a little sheen with each delivery. This is a visual cue for an over, with deliberately restrained wear. It changes no ball physics, wicket decisions or steering sensitivity. A useful next experiment would compare the contact patch against photographs of a ball after six real deliveries. [Research on cricket ball roughness and swing](https://purehost.bath.ac.uk/ws/portalfiles/portal/198051915/Practical_Perspective_of_Cricket_Ball_Swing.pdf) is a starting point for a longer spell.
+The [Dukes red match ball](https://www.dukescricket.co.uk/cricket_balls/dukes_match_a_cricket_ball_156g_red/11778_p.html) informed the new-ball finish. Both halves stay polished for all six deliveries. The stamp rotates with the leather during play.
+
+## Player and equipment references
+
+The bowler’s shoulder centres sit 352 mm apart with a sleeve envelope of about 484 mm in a neutral pose. These are artistic proportions. Shoulder angles, stride timing, catch timing and launch target remain unchanged.
+
+The [Kookaburra long-cut glove](https://www.kookaburrasport.co.uk/kookaburra-lc-40-cricket-wicket-keeping-gloves-2027) informed the extended cuff, padded fingers and textured catching face. The keeper has an independent glove mesh. A short web joins the thumb to the index and follows its curl. The slips retain bare hands.
+
+The [MCC Laws of Cricket](https://www.lords.org/getmedia/a4ef9f77-2a25-4f5b-a286-4601f08e6334/Laws-of-Cricket-2017-Code-4th-Edition-%282026%29_5.pdf), Laws 8 and 27, informed the wicket dimensions and webbing. The stumps span 228.6 mm and stand 711.2 mm high. Each bail measures 109.5 mm. The turned shape, painted bands and grain are original interpretations of [natural wooden match stumps](https://cricketershop.com/products/sg-club-cricket-stumps-full-size). These product references contributed no assets or logos.
 
 ## Next free improvements, in priority order
 

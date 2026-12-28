@@ -12,21 +12,24 @@ export const steps=[0,.28,.56,.84,1.12,1.4,1.68,2.04,2.32,2.84]
 const root=group(scene),body=rig(root),joint=body.bone
 const pelvis=joint(root,'Pelvis'),spine=joint(pelvis,'Spine',0,.12),chest=joint(spine,'Chest',0,.12)
 const neck=joint(chest,'Neck',0,.32)
-const shirt=torso(chest);shirt.scale.y=1.135;shirt.position.y=-.245;shirt.rotation.y=Math.PI
+const shirt=torso(chest);shirt.scale.set(.99,1.2,.98);shirt.position.y=-.269;shirt.rotation.y=Math.PI
 const limbs=[],skin=0xa35636,white=0xfffae9
 head(neck,false).rotation.y=Math.PI
-form(pelvis,white,[[-.094,.071,.074],[-.067,.142,.115],[-.021,.18,.142],[.032,.182,.143],[.083,.171,.128],[.139,.165,.122]],.035)
+form(pelvis,white,[[-.08,0,0],[-.062,.129,.104],[-.021,.17,.138],[.032,.174,.14],[.083,.17,.133],[.139,.164,.121],[.16,.124,.092]],.035)
 form(pelvis,0xefe9dc,[[.061,.177,.14],[.07,.179,.141],[.087,.176,.138],[.09,.169,.13]],.018)
 function sleeve(a,b,len,c,rows,fold=.04){
  const p=point(a)
- const shape=form(root,c,rows.map(([t,r,d=r])=>[p.y-t,r,d,p.x,p.z]).reverse(),fold)
+ const arm=len===.335
+ const shape=form(root,c,rows.map(([t,r,d=r])=>[
+  p.y-t*(arm&&c===white?.86:1),r*(arm?.76:.93),d*(arm?.78:.95),p.x,p.z
+ ]).reverse(),fold)
  body.skin(shape,v=>blend(a,b,p.y-v.y-len,.064))
 }
 for(const s of [-1,1]){
- const shoulder=joint(chest,'Shoulder'+s,s*.206,.17),elbow=joint(shoulder,'Elbow'+s,0,-.335),wrist=joint(elbow,'Wrist'+s,0,-.28)
+ const shoulder=joint(chest,'Shoulder'+s,s*.176,.163),elbow=joint(shoulder,'Elbow'+s,0,-.335),wrist=joint(elbow,'Wrist'+s,0,-.28)
  sleeve(shoulder,elbow,.335,skin,[[.09,.064],[.21,.062],[.298,.049],[.325,.047],[.345,.048],[.37,.053],[.415,.055],[.49,.044],[.575,.032],[.62,.029],[.64,0]],.006)
- sleeve(shoulder,elbow,.335,white,[[-.079,0],[-.067,.052],[-.03,.083],[.028,.093],[.08,.087],[.114,.091],[.146,.083],[.19,.079],[.197,.084],[.211,.083],[.213,.06]])
- rod(shoulder,0x353942,[0,-.197,0],[0,-.203,0],.088,undefined,32)
+ sleeve(shoulder,elbow,.335,white,[[-.054,0],[-.038,.052],[-.01,.077],[.028,.087],[.08,.086],[.114,.087],[.146,.083],[.19,.079],[.197,.084],[.211,.083],[.213,.06]])
+ rod(shoulder,0x353942,[0,-.169,0],[0,-.174,0],.066,undefined,32)
  if(s<0){
   orb(wrist,skin,0,-.044,0,.036,.064,.046)
   for(let i=0;i<4;i++)orb(wrist,skin,.008,-.096+.005*Math.abs(i-1),.02*i-.03,.024,.034,.012)
@@ -34,7 +37,7 @@ for(const s of [-1,1]){
   rod(elbow,white,[0,-.198,0],[0,-.266,0],.044,.04)
  }
  const hip=joint(pelvis,'Hip'+s,.094*s,0),knee=joint(hip,'Knee'+s,0,-.446),ankle=joint(knee,'Ankle'+s,0,-.438)
- sleeve(hip,knee,.446,white,[[-.085,.06],[-.03,.102,.128],[.04,.113,.126],[.11,.107,.116],[.14,.11,.119],[.26,.094,.102],[.32,.096],[.34,.087],[.382,.093],[.42,.09],[.45,.086],[.48,.094],[.51,.086],[.56,.09],[.72,.071],[.791,.076],[.81,.068],[.86,.072],[.89,.064]])
+ sleeve(hip,knee,.446,white,[[-.091,0],[-.063,.068,.084],[-.03,.094,.114],[.04,.113,.126],[.11,.107,.116],[.14,.11,.119],[.26,.094,.102],[.32,.096],[.34,.087],[.382,.093],[.42,.09],[.45,.086],[.48,.094],[.51,.086],[.56,.09],[.72,.071],[.791,.076],[.81,.068],[.86,.072],[.89,.064]])
  const boot=group(ankle,0,-.1,-.025);shoe(boot,0,0);boot.children[0].rotation.y=Math.PI
  limbs.push({s,shoulder,elbow,wrist,hip,knee,ankle})
 }

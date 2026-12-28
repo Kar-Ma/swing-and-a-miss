@@ -53,6 +53,7 @@ The Git repository tracks source, audio, dependency lockfile, tests and export s
 - driving-release adds the new shoulder and wrist motion, textured model sections and tracking shadows. The Release tab magnifies 55 milliseconds around the live rig’s release. Run node release-test.js to check hand velocity, forward travel, launch alignment and follow-through.
 
 - leather-and-light adds the six-row leather ball, a rotatable ball view, contact shadows, soil and stadium reflections. See [visual research](ASSETS.md).
+- match-day-kit refines player proportions, encloses the keeper gloves, centres the XI stamp on new leather and seats turned bails in grooved wooden stumps. Select Wicket in Motion study.html to inspect them.
 
 The private [GitHub repository](https://github.com/Kar-Ma/swing-and-a-miss) preserves the source and checkpoint tags. Download both standalone files from [Releases](https://github.com/Kar-Ma/swing-and-a-miss/releases). The Motion study file opens directly in the ball view if its URL ends in `#ball`.
 
