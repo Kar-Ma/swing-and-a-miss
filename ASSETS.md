@@ -22,7 +22,7 @@ The project uses only free assets. Both Poly Haven sources below carry the [CC0 
 | materials/leather_rough.jpg | [Leather Red 02](https://polyhaven.com/a/leather_red_02), roughness, 1K | Vary the width of reflections across the surface |
 | materials/stadium.hdr | [Stadium 01](https://polyhaven.com/a/stadium_01), Radiance HDR, 1K | Reflected light in both game cameras and the motion viewer |
 
-The material is a visual approximation of a match ball. The source hide is a general leather scan. Its grain is scaled for a small sphere. A separate generated colour layer supplies red dye and faint pigment variation. A tangent-plane projection centres the original XI foil stamp on one quarter of the cover. The clear coat preserves a sharp highlight above the fine grain. [Three.js material documentation](https://threejs.org/docs/pages/MeshStandardMaterial.html) describes how roughness and normal maps interact with environment lighting.
+The material is a visual approximation of a match ball. The source hide is a general leather scan. Its grain is scaled for a small sphere. A separate generated colour layer supplies red dye and faint pigment variation. A tangent-plane projection centres the original XI foil stamp on the pole of the stitched hemisphere. The clear coat preserves a sharp highlight above the fine grain. [Three.js material documentation](https://threejs.org/docs/pages/MeshStandardMaterial.html) describes how roughness and normal maps interact with environment lighting.
 
 [Dukes’ production notes](https://www.dukescricket.com.au/dukes-production.htm) describe the hand stitching and finishing polish. [The Cricket Monthly](https://www.thecricketmonthly.com/story/1160615/how-kookaburra-balls-came-to-rule-the-world) describes the six rows. In leather.js each row uses 72 slightly irregular lengths of curved thread. That count and the seam height are artistic choices. The two secondary joins run at right angles. The normal and roughness maps blend into planar projections at both ends of the spin axis so the leather does not pinch as it turns.
 
@@ -32,7 +32,7 @@ The [Dukes red match ball](https://www.dukescricket.co.uk/cricket_balls/dukes_ma
 
 The bowler’s shoulder centres sit 352 mm apart with a sleeve envelope of about 484 mm in a neutral pose. These are artistic proportions. Shoulder angles, stride timing, catch timing and launch target remain unchanged.
 
-The [Kookaburra long-cut glove](https://www.kookaburrasport.co.uk/kookaburra-lc-40-cricket-wicket-keeping-gloves-2027) informed the extended cuff, padded fingers and textured catching face. The keeper has an independent glove mesh. A short web joins the thumb to the index and follows its curl. The slips retain bare hands.
+The [Kookaburra long-cut glove](https://www.kookaburrasport.co.uk/kookaburra-lc-40-cricket-wicket-keeping-gloves-2027) informed the extended cuff and textured catching face. The keeper has an independent glove mesh. A short web joins the thumb to the index and follows its curl. The slips retain bare hands.
 
 The [MCC Laws of Cricket](https://www.lords.org/getmedia/a4ef9f77-2a25-4f5b-a286-4601f08e6334/Laws-of-Cricket-2017-Code-4th-Edition-%282026%29_5.pdf), Laws 8 and 27, informed the wicket dimensions and webbing. The stumps span 228.6 mm and stand 711.2 mm high. Each bail measures 109.5 mm. The turned shape, painted bands and grain are original interpretations of [natural wooden match stumps](https://cricketershop.com/products/sg-club-cricket-stumps-full-size). These product references contributed no assets or logos.
 
@@ -42,3 +42,11 @@ The [MCC Laws of Cricket](https://www.lords.org/getmedia/a4ef9f77-2a25-4f5b-a286
 2. **Check the motion before retargeting.** Use [Blender motion paths](https://docs.blender.org/manual/en/latest/animation/motion_paths.html) to trace wrist speed through release and heel displacement during the front-foot plant. Match poses at back foot, front foot, handoff and recovery. Reject a take if the wrist stalls or the hand departs visibly from the simulated ball. Compare with release-test.js and rig-test.js.
 3. **Make the catchers react to different edges.** Record one low take, one chest-high take and a lateral step. Blend from the predicted intercept and preserve the existing catch-zone rules. Inspect both near and far hands from the side in the motion viewer.
 4. **Test motion on real phones.** The current renderer embeds high-frequency textures and a lighting capture. Check release frame time and seam readability on a physical phone before increasing geometry density. Reduce texture resolution first if loading or thermal performance is poor.
+
+## Seam and sound
+
+The six rows span about 14 mm including the thread. This is a deliberate exaggeration for the flight camera. The circular stamp sits on the spin axis. The keeper has a stylised continuous catching cup with a separate thumb, based on the [cupped glove profile](https://www.networldsports.co.uk/cricket/wicket-keeping-equipment/fortress-original-black-wicket-keeper-gloves.html).
+
+The bat uses the [GM 555 profile dimensions](https://gmcricket.in/diamond-555-english-willow-cricket-bat.html) and a two-handed grip informed by [Engadine Dragons coaching guidance](https://www.engadinedragonscc.org.au/cricket/coaching-for-batting/). The 555 mm blade and 295 mm handle share one coordinate system with the gripping gloves. The wrist targets in rig-test.js are independent checks of the attachment points.
+
+[Cricket (Sport) by OroborosNZ on Freesound](https://freesound.org/people/OroborosNZ/sounds/141250/) is [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The offline mix uses mono 24 kHz excerpts starting at 418.2, 177.75 and 452.2 seconds with 1.2-second crossfades. The five-second reaction starts at 345.08 seconds and fades under the commentary.

@@ -11,7 +11,7 @@ Use Node 22 and npm ci if dependencies are missing. Run npm run dev for Vite. Ru
 - sim.js integrates in SI units at 1,200 steps per physical second. The camera runs at a different time scale.
 - main.js controls the over, camera, inputs and outcomes.
 - world.js, people.js and ball.js generate the ground, characters and close foreground ball.
-- sound.js synthesises wind, impacts and footsteps. The crowd uses generated audio.
+- sound.js synthesises wind, impacts and footsteps. The crowd uses a CC0 field recording.
 
 This prototype uses an authored hand POV, a defensive shot and leave with a history-dependent guard, tuned swing and bounce, swept planes for contacts, simplified catch zones and an LBW check assuming a genuine shot. Wear is visual only. There is no scoring, video replay, cutter input or reverse swing yet. Character motion and stadium are procedural. No public deployment.
 
@@ -33,7 +33,7 @@ Run node check.js for outcome checks and node measure.js for a compact chart of 
 
 The batter uses shaped cross-sections, a moving front foot, linked shoulder and elbow poses, procedural head tracking, and a guarded face under the helmet. The grip uses curved sections along each finger with a staggered release. Terraces, steelwork and short grass are rendered in 3D. Spectators remain a painted texture on sloping tiers.
 
-Sound generated the distant conversation and wicket applause separately. The quiet track is trimmed and crossfaded, then played in two channels at different rates. Flight attenuates the spectators. A wicket plays one applause cue that fades into the next run-up. The master speaker controls all audio. No remote assets are needed.
+[OroborosNZ on Freesound](https://freesound.org/people/OroborosNZ/sounds/141250/) recorded a T20 match. The Crowd switch controls the murmur and wicket applause independently of commentary. A single loop plays at natural speed and recedes in flight and between deliveries. The master speaker controls all audio. No remote assets are needed.
 
 ## Rigged motion
 
@@ -54,6 +54,7 @@ The Git repository tracks source, audio, dependency lockfile, tests and export s
 
 - leather-and-light adds the six-row leather ball, a rotatable ball view, contact shadows, soil and stadium reflections. See [visual research](ASSETS.md).
 - match-day-kit refines player proportions, encloses the keeper gloves, centres the XI stamp on new leather and seats turned bails in grooved wooden stumps. Select Wicket in Motion study.html to inspect them.
+- seam-and-sound moves the stamp onto the seam axis, widens the stitching, reshapes the willow and gloves and adds a real T20 crowd.
 
 The private [GitHub repository](https://github.com/Kar-Ma/swing-and-a-miss) preserves the source and checkpoint tags. Download both standalone files from [Releases](https://github.com/Kar-Ma/swing-and-a-miss/releases). The Motion study file opens directly in the ball view if its URL ends in `#ball`.
 

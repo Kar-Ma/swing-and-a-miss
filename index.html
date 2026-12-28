@@ -19,8 +19,8 @@ strong{font:bold 25px Arial;display:block;margin:6px 0}#cue{position:absolute;le
 #hint{position:absolute;bottom:1.8%;width:100%;text-align:center;text-shadow:0 1px 5px #111;font-size:13px}
 @media(max-aspect-ratio:1/1){#intro,#finish{top:15%}h1,h2{font-size:12vw}small,#tag{font-size:10px}#help{font-size:13px}#cue{top:11%}strong{font-size:18px}#readout{bottom:12%}#hint{bottom:5%}}
 @media(max-height:500px){#intro,#finish{top:7%}#go{padding:10px 16px}#help{margin-top:6px}#detail{margin-top:4px}#cue{top:4%}#hint{display:none}nav{gap:6px;flex-direction:column}}
-#voice{border-radius:24px;padding:10px 15px;background:#082938ce;border:1px solid #fff5;font-size:13px}
-#voice[aria-pressed=true]{color:#ffde56}
+#voice,#crowd{border-radius:24px;padding:10px 15px;background:#082938ce;border:1px solid #fff5;font-size:13px}
+#voice[aria-pressed=true],#crowd[aria-pressed=true]{color:#ffde56}
 #finish{top:0;bottom:0;padding-top:max(55px,10vh);background:linear-gradient(#051d32aa,transparent 50%,#031822aa)}
 #finish h2{font-size:min(9vw,10vh);margin-top:5px}
 #detail{max-width:640px;margin-top:8px;line-height:1.35;text-wrap:balance}
@@ -34,12 +34,13 @@ header{display:flex;justify-content:space-between;font-size:13px;white-space:pre
 #strip span{color:white;display:flex;gap:3px;align-items:center;justify-content:center;margin-bottom:3px}
 #strip .won{color:#8cf0ad}#numbers{font-size:12px;color:#d9e8ee}
 #finish:not([hidden])+#action{bottom:4%}
-@media(max-width:600px){section{padding:9px 5px}header{font-size:11px;padding:0 4px}#strip{gap:2px}#strip button{font-size:10px}#strip span{flex-direction:column;gap:0}#numbers{font-size:11px}#voice{padding:7px;font-size:11px}aside{gap:5px}#detail{font-size:15px}#finish{padding-top:14vh}#finish h2{font-size:11vw}}
+@media(max-width:600px){section{padding:9px 5px}header{font-size:11px;padding:0 4px}#strip{gap:2px}#strip button{font-size:10px}#strip span{flex-direction:column;gap:0}#numbers{font-size:11px}#voice,#crowd{padding:7px;font-size:11px}aside{gap:5px}#detail{font-size:15px}#finish{padding-top:14vh}#finish h2{font-size:11vw}}
 @media(max-height:540px){#finish{padding-top:4vh}#finish h2{font-size:8vh}#detail{font-size:13px;margin:3px auto;width:70%}section{bottom:60px;padding:6px 9px}#strip{margin:4px 0}#strip button{padding:1px}#finish:not([hidden])+#action #help{display:none}#finish:not([hidden])+#action{bottom:2%}}
+@media(max-width:480px){aside{top:8.5%}}
 </style>
 <div id="hud">
 <nav><small id="count">Over 01</small><span id="balls"></span></nav>
-<aside><button id="voice" title="Toggle commentary" aria-pressed="true">Comms on</button><button id="mute" aria-label="Toggle sound"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="wave" d="M15 8q4 4 0 8M18 5q7 7 0 14"/></svg></button></aside>
+<aside><button id="crowd" title="Toggle crowd ambience and cheers" aria-pressed="true">Crowd on</button><button id="voice" title="Toggle commentary" aria-pressed="true">Comms on</button><button id="mute" aria-label="Toggle sound"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="wave" d="M15 8q4 4 0 8M18 5q7 7 0 14"/></svg></button></aside>
 <div id="intro"><small>One wicket &nbsp; / &nbsp; Six balls</small><h1>Swing <em>&amp;</em> a Miss</h1></div>
 <div id="finish" hidden><small id="tag"></small><h2 id="result"></h2><p id="detail" aria-live="polite"></p>
 <section><header><span id="tally"></span><span id="lean"></span></header>

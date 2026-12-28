@@ -41,18 +41,18 @@ const hide=texture(2048,1024,(c,w,h)=>{
 })
 hide.wrapS=T.RepeatWrapping
 // X is the spin axis. The two hemispheres meet at a rolled leather lip.
-const profile=x=>.00046*Math.exp(-((x/.0049)**2))+.00048*Math.exp(-(((Math.abs(x)-.00068)/.00052)**2))-.0004*Math.exp(-((x/.00032)**2))
+const profile=x=>.00066*Math.exp(-((x/.0075)**2))+.00048*Math.exp(-(((Math.abs(x)-.00068)/.00052)**2))-.0004*Math.exp(-((x/.00032)**2))
 function panels(){
  const pos=[],uv=[],colors=[],idx=[],N=192,M=160
  for(let j=0;j<=M;j++){
   const v=j*2/M-1,lat=v*(.35+1.22079632679*Math.abs(v)),x=R*Math.sin(lat)
   for(let i=0;i<=N;i++){
    const a=tau*i/N,y=Math.cos(a),z=Math.sin(a)
-   const joint=Math.exp(-(((x>0?y:z)*R*Math.cos(lat)/.00053)**2))*Math.min(1,Math.abs(x)/.006)
+   const joint=Math.exp(-(((x>0?y:z)*R*Math.cos(lat)/.00053)**2))*Math.min(1,Math.abs(x)/.009)*T.MathUtils.smoothstep(x,-.032,-.031)
    const r=R+profile(x)-joint*.00023
    pos.push(x*r/R,Math.cos(lat)*r*y,Math.cos(lat)*r*z)
    uv.push(i/N,.5+lat/Math.PI)
-   const c=(1-.48*joint)*(1-.68*Math.exp(-((x/.00042)**2)))*(1-.21*Math.exp(-(((Math.abs(x)-.0058)/.0005)**2)))
+   const c=(1-.48*joint)*(1-.68*Math.exp(-((x/.00042)**2)))*(1-.21*Math.exp(-(((Math.abs(x)-.0081)/.0005)**2)))
    colors.push(c,c,c)
    const k=j*(N+1)+i
    if(i<N&&j<M)idx.push(k,k+1,k+N+1,k+1,k+N+2,k+N+1)
@@ -68,7 +68,7 @@ function panels(){
  }
  return g
 }
-// Project the foil in the tangent plane at the centre of one leather quarter.
+// Project the foil in the tangent plane at the pole of the stitched hemisphere.
 const foil=texture(512,512,c=>stamp(c,256,256,0))
 export function buildBall(ball){
  const mat=new T.MeshPhysicalMaterial({clearcoat:.56,clearcoatRoughness:.2,map:hide,vertexColors:true,normalMap:normal,normalScale:new T.Vector2(.34,.34),roughnessMap:roughness,roughness:.7})
@@ -82,9 +82,9 @@ export function buildBall(ball){
     float cap = smoothstep(.29,.418,abs(vMapUv.y-.5));
     vec3 pole = texture2D(map,vec2(.02,.015)+endGrain*vec2(.2,.24)).rgb;
     diffuseColor.rgb=mix(diffuseColor.rgb,pole*vColor.rgb,cap);
-    vec2 printUV=vec2((panel.x+panel.z)*.707107,panel.y)/.83+.5;
+    vec2 printUV=vec2(panel.z,panel.y)/.87+.5;
     vec4 stamp=texture2D(foil,printUV);
-    float gold=stamp.a*step(1.2,panel.z-panel.x);
+    float gold=stamp.a*step(.89,-panel.x);
     diffuseColor.rgb=mix(diffuseColor.rgb,stamp.rgb,gold);
    `)
    .replace('#include <normal_fragment_maps>',`
@@ -103,14 +103,14 @@ export function buildBall(ball){
  }
  mesh(ball,panels(),mat)
  // Each length of thread bows above the cover and returns into a punched hole.
- const path=new T.CatmullRomCurve3([vec(0,-.00026,-.00158),vec(0,.00013,-.00118),vec(0,.00022,0),vec(0,.00013,.00118),vec(0,-.00026,.00158)])
+ const path=new T.CatmullRomCurve3([vec(0,-.00026,-.00158),vec(0,.00013,-.00118),vec(0,.00032,0),vec(0,.00013,.00118),vec(0,-.00026,.00158)])
  const count=72*6
- const thread=new T.InstancedMesh(new T.TubeGeometry(path,9,.00034,7,false),new T.MeshStandardMaterial({roughness:.83}),count)
+ const thread=new T.InstancedMesh(new T.TubeGeometry(path,9,.00049,9,false),new T.MeshStandardMaterial({roughness:.83}),count)
  const holes=new T.InstancedMesh(new T.SphereGeometry(1,9,6),new T.MeshStandardMaterial({color:0x410810,roughness:.89}),count)
  const o=new T.Object3D()
  let j=0
  for(const s of [-1,1])for(let n=0;n<3;n++)for(let i=0;i<72;i++){
-  const a=(i+n*.18+.045*random())*tau/72,x=s*(.00148+n*.00157+.00013*(random()-.5))
+  const a=(i+n*.18+.045*random())*tau/72,x=s*(.0021+n*.00226+.00013*(random()-.5))
   const r=Math.sqrt((R+profile(x))**2-x*x)
   o.rotation.set(a,s*(.13+.08*random()),-x/R)
   o.position.set(x,r*Math.cos(a),r*Math.sin(a))
@@ -119,7 +119,7 @@ export function buildBall(ball){
   thread.setColorAt(j,new T.Color(0xffedc3).multiplyScalar(.64+.32*random()))
   const edge=a+.0015/r
   o.position.set(x,r*Math.cos(edge),r*Math.sin(edge))
-  o.scale.set(.00061,.00008,.00051);o.updateMatrix();holes.setMatrixAt(j++,o.matrix)
+  o.scale.set(.00079,.00015,.00067);o.updateMatrix();holes.setMatrixAt(j++,o.matrix)
  }
  ball.add(thread,holes)
 }

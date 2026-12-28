@@ -15,6 +15,10 @@ async function shot(name){
  console.log(name)
 }
 await advance(1);await shot('start')
+for(const state of ['false','true']){
+ await p.locator('#crowd').click()
+ assert.equal(await p.locator('#crowd').getAttribute('aria-pressed'),state)
+}
 await p.evaluate(()=>{
  window.calls=[]
  const play=AudioBufferSourceNode.prototype.start

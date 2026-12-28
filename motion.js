@@ -21,7 +21,7 @@ function tab(h,full=false,mode=''){
  $('ball').setAttribute('aria-pressed',String(studio))
  catching=studio||wicket?'':mode
  for(const name of ['keeper','slip','wicket'])$(name).setAttribute('aria-pressed',String(mode===name))
- tilt=.09;angle=wicket?2.88:studio?.67:h?1.27:mode?.12:full?1.32:-1.05;bowling=full;hideBowler()
+ tilt=studio?0:.09;angle=wicket?2.88:studio?Math.PI/2:h?1.27:mode?.12:full?1.32:-1.05;bowling=full;hideBowler()
  $('bowler').setAttribute('aria-pressed',String(full))
 
  hand=h;t=0;play(true);size()

@@ -22,9 +22,10 @@ export function foreground(renderer,b,ratio,state,time,pull){
  const dist=intro?d*(ratio<1.12?Math.max(1.57,ratio*3.1):1.31):d*(2-.29*pull+.24*towardsBat)
  const down=intro?(ratio<1.12?.446:.46):.547+.007*pull+.23*towardsBat
  mount.position.set(intro&&ratio>=1.12?-dist*.414*ratio*.55:0,-dist*.414*down,-dist)
- if(intro)mount.rotation.set(-.07,.62+Math.atan(-mount.position.x/dist),-.17,'YXZ')
+ if(intro)mount.rotation.set(-Math.atan2(-mount.position.y,Math.hypot(dist,mount.position.x)),Math.atan(-mount.position.x/dist),0,'YXZ')
  else mount.rotation.set(-.12,b.seam*.01745,-b.seam*.018,'XYZ')
- ball.rotation.x=intro?.13+.055*Math.sin(time*.74):b.spin
+ if(intro)mount.rotateY(Math.PI/2)
+ ball.rotation.x=intro?.055*Math.sin(time*.55):b.spin
  renderer.clearDepth();renderer.render(view,lens)
 }
 export function turntable(renderer,ratio,spin,yaw,pitch){
@@ -32,7 +33,7 @@ export function turntable(renderer,ratio,spin,yaw,pitch){
  lens.aspect=ratio;lens.updateProjectionMatrix()
  const radius=Math.min(.325,.372*ratio)
  mount.position.set(0,0,-.036*Math.hypot(1,1/(radius*.828)))
- mount.rotation.set(pitch,yaw+spin,-.24,'YXZ')
+ mount.rotation.set(pitch,yaw+spin,0,'YXZ')
  ball.rotation.x=.08
  renderer.setClearColor(0x10232b)
  renderer.clear()

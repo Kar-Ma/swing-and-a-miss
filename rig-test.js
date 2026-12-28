@@ -25,7 +25,7 @@ const report=await page.evaluate(async()=>{
    for(let f of [true,false]){
     let side=f?'Lead':'Trail'
     const at=name=>player.getObjectByName(side+name).getWorldPosition(vec())
-    const target=vec(f?.033:-.033,f?.164:.052,-.057).applyQuaternion(bat.quaternion).add(bat.position)
+    const target=vec(f?.033:-.033,f?.061:-.037,-.057).applyQuaternion(bat.quaternion).add(bat.position)
     for(let [key,d] of [['Wrist',at('Wrist').distanceTo(target)],['Foot',Math.abs(at('Ankle').y-.094-(f?0:.028))*(b.z<3?1:0)]]){
      const label=side+key+(b.leave?'Leave':'')
      if(!stats[label]||stats[label][0]<d)stats[label]=[d,b.z,s,m]

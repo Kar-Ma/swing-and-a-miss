@@ -12,15 +12,20 @@ function terraces(){
  const quiet=decoded(ambience[0])
  cheerBuffer=decoded(ambience[1])
  crowd=ac.createGain()
- crowd.gain.value=5
- const low=ac.createBiquadFilter();low.frequency.value=1850;low.Q.value=.3
- crowd.connect(low).connect(bus)
- for(const side of [-1,1]){
-  const source=ac.createBufferSource(),pan=ac.createStereoPanner()
-  pan.pan.value=side*.51;source.buffer=quiet;source.loop=true
-  source.playbackRate.value=.94+side*.07
-  source.connect(pan).connect(crowd);source.start(0,side>0?3.9:0)
- }
+ crowd.gain.value=0
+ audience=ac.createGain();audience.gain.value=enabled?1:0
+ const high=ac.createBiquadFilter();high.type='highpass';high.frequency.value=135
+ const low=ac.createBiquadFilter();low.frequency.value=2250;low.Q.value=.53
+ audience.connect(high).connect(low).connect(bus)
+ const source=ac.createBufferSource()
+ source.buffer=quiet;source.loop=true
+ source.connect(crowd).connect(audience);source.start()
+}
+let audience,enabled=true
+export function toggleCrowd(){
+ enabled=!enabled
+ if(audience)audience.gain.setTargetAtTime(enabled?1:0,ac.currentTime,.065)
+ return enabled
 }
 let ac,bus,buffer,air,crowd,off=false
 function noise(freq,q,loop=true){
@@ -38,12 +43,12 @@ export function startSound(){
 export function mute(){off=!off;if(bus)bus.gain.value=off?0:.65;return off}
 export function bed(speed,cheer){
  if(!ac)return
- air.f.setTargetAtTime(108+speed*82,ac.currentTime,.07);air.v.setTargetAtTime(speed*.035,ac.currentTime,.05)
- crowd.gain.setTargetAtTime(speed>.4?1.2:4.7,ac.currentTime,.23)
+ air.f.setTargetAtTime(108+speed*82,ac.currentTime,.07);air.v.setTargetAtTime(speed*.018,ac.currentTime,.05)
+ crowd.gain.setTargetAtTime(speed>.4?.24:speed>0?.78:.14,ac.currentTime,.42)
  if(cheer>0&&!celebrating){
   const source=ac.createBufferSource()
-  tail=ac.createGain();tail.gain.value=1.28
-  source.buffer=cheerBuffer;source.connect(tail).connect(bus);source.start(ac.currentTime+.09)
+  tail=ac.createGain();tail.gain.value=.41
+  source.buffer=cheerBuffer;source.connect(tail).connect(audience);source.start(ac.currentTime+.09)
  }
  if(!cheer&&celebrating)tail.gain.setTargetAtTime(0,ac.currentTime,.38)
  celebrating=cheer>0

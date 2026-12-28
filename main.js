@@ -6,7 +6,7 @@ import {foreground} from './ball.js'
 import {runUp,hush,silence} from './radio.js'
 import {review,wicket} from "./booth.js"
 import {expectation,delivery,tick,step,clamp,smooth,mix} from './sim.js'
-import {startSound,bed,strike,mute} from './sound.js'
+import {startSound,bed,strike,mute,toggleCrowd} from './sound.js'
 const $=id=>document.getElementById(id)
 let state='intro',b=delivery(),time=0,clock=0,prev=0,acc=0,memory=0,results=[],held=new Set(),lastFoot=-1,drag,ratio
 function size(){
@@ -22,6 +22,12 @@ const touch=matchMedia('(pointer:coarse)').matches
 const help=touch?'Drag sideways for seam · Drag up or down for spin':'← →  Seam angle　 ↑ ↓  Spin　 ·　 Space to bowl'
 $('hint').textContent=touch?'Drag sideways to swing • Up or down for spin':'← →   Adjust seam　　　 ↑ ↓   Adjust spin'
 $('go').textContent='Bowl first ball  →'
+$('crowd').onclick=()=>{
+ const on=toggleCrowd()
+ $('crowd').setAttribute('aria-pressed',String(on))
+ $('crowd').textContent=on?'Crowd on':'Crowd off'
+ $('crowd').blur()
+}
 $('mute').onclick=()=>{const off=mute();silence(off);$('wave').setAttribute('d',off?'M16 9l6 6m0-6-6 6':'M15 8q4 4 0 8M18 5q7 7 0 14');$('mute').blur()}
 function start(){
  if(state!=='intro'&&state!=='end')return

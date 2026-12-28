@@ -37,21 +37,22 @@ function keeperGlove(wrist,s){
  for(const [y,r,d] of [[.003,.057,.051],[.078,.072,.063]]){
   form(cuff,leather,[[y,r,d],[y+.009,r+.002,d+.002]])
  }
- orb(wrist,ivory,0,0,0,.052,.048,.045)
- box(hand,ivory,0,-.054,0,.128,.127,.057,.024)
- box(hand,rubber,0,-.057,.018,.126,.118,.035,.016)
- for(let i=0;i<4;i++){
-  const x=(i-1.5)*.032,l=[.102,.112,.104,.085][i]
-  const stall=group(fingers,x,.014,0)
-  stall.rotation.z=(i-1.5)*.034
-  box(stall,ivory,0,-l/2,0,.032,l,.041,.013)
-  box(stall,rubber,0,-l/2,.016,.031,l,.022,.01)
-  line(stall,leather,[[0,-.014,-.02],[0,-l*.5,-.021],[0,.015-l,-.02]],.0014)
- }
+ // Continuous leather shell and a single cupped rubber face, with a
+ // flexible fold across the knuckles instead of individual finger meshes.
+ orb(wrist,ivory,0,0,0,.052,.047,.044)
+ form(hand,ivory,[[-.124,0,0],[-.103,.064,.03],[-.074,.072,.036],[-.038,.064,.037],[.012,.046,.032],[.034,0,0]])
+ form(hand,rubber,[[-.116,0,0,0,.021],[-.098,.066,.015,0,.02],[-.067,.07,.017,0,.02],[-.027,.058,.016,0,.022],[.012,.031,.009,0,.026],[.02,0,0,0,.028]])
+ const cupRows=[[-.112,0,0,-.013,.028],[-.109,.031,.009,-.013,.026],[-.1,.051,.018,-.009,.02],[-.084,.064,.024,-.004,.012],[-.055,.071,.028,0,.004],[-.014,.072,.031,0,0],[.015,.067,.028,0,0],[.035,.051,.019,0,0],[.05,0,0,0,0]]
+ form(fingers,ivory,cupRows)
+ const face=form(fingers,rubber,cupRows.map(([y,w,d,x,z])=>[y,w*.975,d*.56,x,z+.016]))
+ const vtx=face.geometry.attributes.position
+ for(let i=0;i<vtx.count;i++)vtx.setZ(i,vtx.getZ(i)+.012*(vtx.getX(i)/.07)**2)
+ face.geometry.computeVertexNormals()
+ line(fingers,leather,[[.068,0,.008],[.063,-.077,.018],[.026,-.105,.035],[-.033,-.109,.036],[-.065,-.083,.022],[-.069,0,.009]],.003)
  const thumb=group(hand,-.045,-.031,.008)
  thumb.rotation.set(-.53,0,-.4)
- box(thumb,ivory,0,-.056,0,.045,.123,.051,.02)
- box(thumb,rubber,0,-.056,.022,.041,.12,.021,.01)
+ box(thumb,ivory,0,-.056,0,.054,.123,.054,.024)
+ box(thumb,rubber,0,-.056,.022,.051,.12,.028,.013)
  // Web follows the index as the fingers cup the catch.
  const web=new T.BufferGeometry()
  const v=new T.Float32BufferAttribute([-.042,-.067,.014,-.086,-.119,.061,-.054,-.168,.02,-.044,-.087,.018],3)

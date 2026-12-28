@@ -1,5 +1,5 @@
 import {equipment} from './kit.js'
-import {scene,orb,group,rod,box,vec,mesh,texture,rand} from './world.js'
+import {scene,orb,group,rod,box,vec,mesh,texture} from './world.js'
 import * as T from 'three'
 import {rig,point,orient,solve,blend} from './rig.js'
 import {form,line} from './form.js'
@@ -132,30 +132,8 @@ for(const side of [-1,1]){
  arms.push({clav,arm,elbow,wrist,side})
 }
 body.bind()
-const bat=group(player)
-const willow=texture(256,512,(c,w,h)=>{
- c.fillStyle='#edc58b';c.fillRect(0,0,w,h)
- for(let i=0;i<250;i++){c.fillStyle=rand()<.5?'#bc6b2920':'#fffedb35';c.fillRect(rand()*w,0,rand()*3,h)}
- c.fillStyle='#232935';c.fillRect(12,10,232,175);c.fillStyle='#c4b197';c.fillRect(12,193,232,15)
- c.fillStyle='#fff3c8';c.font='italic 900 126px Arial';c.fillText('XI',61,141)
-})
-box(bat,new T.MeshStandardMaterial({map:willow}),0,-.373,0,.108,.703,.058,.013)
-rod(bat,0x242831,[0,-.047,0],[0,.28,0],.018)
-for(let i=0;i<2;i++){
- const h=group(bat,0,.045+i*.111,0)
- orb(h,shirt,0,0,0,.057,.063,.051)
- for(let j=-1;j<3;j++)line(h,white,[[-.042,j*.023-.011,.021],[-.028,j*.023-.011,.048],[.018,j*.023-.011,.05],[.043,j*.023-.011,.023]],.012)
- box(h,blue,0,-.012,.063,.061,.021,.006)
- for(let j=0;j<4;j++){
-  const y=-.034+j*.023
-  box(h,0xe0d5bf,.04,y,.053,.025,.02,.024,.007)
-  box(h,white,-.044,y,.051,.021,.019,.025,.006)
- }
- orb(h,blue,0,.051,0,.057,.012,.055)
- for(const side of [-1,1])line(h,0xbfb8ab,[[side*.049,-.041,.033],[side*.053,0,.039],[side*.048,.045,.033]],.002)
- for(let row=0;row<3;row++)for(let col=-1;col<2;col++)orb(h,0x9b9791,col*.014,.011+row*.012,.061,.0017)
- orb(h,white,i?.047:-.047,-.019,.044,.024,.033,.024)
-}
+import {makeBat,gripY} from './bat.js'
+const bat=makeBat(player)
 const rotations=(x,y,z)=>new T.Quaternion().setFromEuler(new T.Euler(x,y,z,'YXZ'))
 
 export function pose(b,time=0){
@@ -197,7 +175,7 @@ export function pose(b,time=0){
   // Let the shoulder blades move before the elbows. Wrists aim for the
   // backs of the respective gloves, not the centre of the willow.
   clav.rotation.y=-side*(.14+.27*shift+.14*load)
-  const target=vec(side*.033,side===1?.164:.052,-.057).applyQuaternion(bat.quaternion).add(bat.position)
+  const target=vec(side*.033,gripY(side),-.057).applyQuaternion(bat.quaternion).add(bat.position)
   const pole=side===1?vec(1,.22+.38*shift,.49):vec(-1,-.77,.23)
   solve(arm,elbow,wrist,target,pole)
   orient(wrist,bat.quaternion)
