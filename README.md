@@ -90,3 +90,9 @@ For catches below the chest the little-finger edges form the cup and the thumbs 
 Use P, Escape or the pause button during a delivery. Select a completed ball and choose Replay to review the recorded path and scrub from approach to outcome. Escape returns to the over. The replay is silent and does not change the result.
 
 After export, run `node package-test.js` for the HTTP smoke test. Run `node capture.js` to capture a sequence of 1280 × 720 frames for an edited 24 fps gameplay preview and six stills. See [the launch notes](LAUNCH.md) for copy and publication checks.
+
+## Playtest feedback
+
+The live Sites deployment serves the game with the data-playtest attribute and a write-only POST endpoint. The standalone export omits the feedback button because it has no database. Inspect the feedback table in the Site database or request a summary through the Sites connector. Omit comments beginning with [Setup test] when reporting results.
+
+After npm run export, run node feedback-test.js with Node 22.23 or later to exercise the form and Worker against an in-memory SQLite database. For Sites updates, keep the existing project ID and DB binding. Copy the new standalone export to game.html in the Site checkout, preserve its migration history and run scripts/build.sh before publishing. The hosted directory mirrors the Worker, migration and build scripts.

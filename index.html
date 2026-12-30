@@ -69,6 +69,24 @@ dialog b{color:#ffdf57}dialog button{background:#ffdf57;color:#082739;border-rad
 @media(max-width:480px){nav{top:2.5%}aside{top:2.5%}#balls{gap:4px}nav{gap:6px;flex-wrap:wrap;width:113px}nav:has(#pause:not([hidden])){padding-left:42px;width:140px}#pause{position:absolute;left:0;top:-3px}#cue,#replayTag{top:11%}#finish{padding-top:max(76px,12vh)}}
 @media(max-height:540px){nav{flex-direction:row}#count{display:none}#cue{top:6%}}
 @media(min-width:481px) and (max-width:760px){#cue,#replayTag{top:15%}aside{gap:4px}#voice,#crowd{padding:7px;font-size:11px}}
+#comment{display:block;margin:7px auto 0;color:#ffdf57;background:#082739e6;border-radius:20px;padding:8px 16px;font-size:14px}
+#comment:disabled{color:#aff7c0;cursor:default}
+#feedback{max-height:92dvh;overflow:auto;touch-action:pan-y}
+#feedback fieldset{border:none;margin:0;padding:0;display:flex;gap:7px}
+#feedback legend{font-size:22px;margin:12px 0}
+#feedback label{flex:1}
+#feedback label span{display:block;border:1px solid #ffffff55;text-align:center;padding:11px 0;border-radius:24px}
+#feedback input{position:absolute;opacity:0}
+#feedback input:checked+span{background:#ffdf57;color:#082739}
+#feedback input:focus-visible+span{outline:2px solid white}
+#feedback label[for]{display:block;margin:20px 0 8px;line-height:1.4}
+#thoughts{width:100%;resize:vertical;min-height:84px;font:16px/1.35 Arial;color:white;border:1px solid #ffffff55;border-radius:10px;background:#041e2c;padding:11px;user-select:text;touch-action:auto}
+#feedback p{font-size:14px;margin:8px 0}
+#feedback footer{display:flex;align-items:center;margin-top:12px}
+#dismiss{width:32%;background:transparent;color:white}
+#notice{color:#ffdf57}
+@media(max-height:540px) and (min-width:540px){#comment{display:inline-block;margin:0 0 0 8px}}
+@media(max-height:700px) and (max-width:539px){#finish:not([hidden])+#action{bottom:1%}#comment{margin-top:3px}}
 </style>
 <div id="boot"><small>SWING &amp; A MISS</small><span id="loading">Walking out to the crease…</span><noscript>Enable JavaScript to play.</noscript></div>
 <script>window.addEventListener('error',function(){const el=document.getElementById('loading');if(el)el.textContent='The game couldn’t start. Try reloading in a browser with WebGL 2 and hardware acceleration enabled.'})</script>
@@ -78,6 +96,20 @@ dialog b{color:#ffdf57}dialog button{background:#ffdf57;color:#082739;border-rad
 <p id="controls"></p>
 <p><b>Set him up.</b> Repeat a delivery to shape his expectations. Then change the swing or slip a low one under his bat.</p>
 <form method="dialog"><button>Got it</button></form></dialog>
+<dialog id="feedback" aria-label="Playtest feedback">
+<form id="response">
+<small>Playtest feedback</small>
+<fieldset><legend>Would you play another over?</legend>
+<label><input name="again" type="radio" value="Yes"><span>Yes</span></label>
+<label><input name="again" type="radio" value="Maybe"><span>Maybe</span></label>
+<label><input name="again" type="radio" value="No"><span>No</span></label>
+</fieldset>
+<label for="thoughts">What felt fun or frustrating?</label>
+<textarea id="thoughts" rows="4" maxlength="1200" placeholder="Share a thought or suggest a change"></textarea>
+<p>Send either or both to the game creator. Please leave out personal details.</p>
+<p id="notice" role="status"></p>
+<footer><button id="send">Send feedback</button><button type="button" id="dismiss">Close</button></footer>
+</form></dialog>
 <div id="hud">
 <small id="replayTag" hidden></small>
 <div id="replayBar" hidden><button id="play">Pause</button><input id="seek" type="range" min="0" max="1000" aria-label="Replay position"><button id="return">Back</button></div>
@@ -87,6 +119,6 @@ dialog b{color:#ffdf57}dialog button{background:#ffdf57;color:#082739;border-rad
 <div id="finish" hidden><small id="tag"></small><h2 id="result"></h2><p id="detail" aria-live="polite"></p>
 <section><header><span id="tally"></span><span id="lean"></span></header>
 <div id="strip"></div><div id="numbers"></div></section></div>
-<div id="action"><button id="go">Start over &nbsp; →</button><button id="guide">How to play</button><button id="replay" hidden>↻ Replay</button><div id="help">You’re the ball. Beat the bat.</div></div>
+<div id="action"><button id="go">Start over &nbsp; →</button><button id="guide">How to play</button><button id="replay" hidden>↻ Replay</button><button id="comment" hidden>Give feedback</button><div id="help">You’re the ball. Beat the bat.</div></div>
 <div id="meters" hidden><div id="cue"></div><div id="readout"><div><small>Seam</small><strong id="angle"></strong><meter aria-label="Swing strength" id="curve" max="18"></meter></div><div><small>Spin</small><strong id="rpm"></strong><meter aria-label="Spin" id="spin" min="300" max="900"></meter></div></div><div id="hint"></div></div>
 </div><script type=module src="/main.js"></script></html>

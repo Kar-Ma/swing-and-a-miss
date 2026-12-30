@@ -1,3 +1,4 @@
+import {offerFeedback} from './feedback.js'
 import {record,finishClip,replay,replaying,exitReplay,renderReplay} from './replay.js'
 import {watch} from './umpire.js'
 import {impact as pitchContact} from './impact.js'
@@ -76,11 +77,13 @@ function end(){
  $('meters').hidden=true;$('finish').hidden=$('action').hidden=false
  $('tag').textContent=(win?'Wicket  /  ':over?'Over complete  /  ':'No wicket  /  ')+'Ball '+results.length+' of 6'
  review(results,memory)
+ offerFeedback(over)
  $('go').textContent=over?'Bowl another over  →':'Next ball  →';$('help').textContent='Select a ball to review'+(touch?'':'   ·   Space to bowl')
  strike(win?153:103,.22,win?.38:.16)
 }
 function steer(x,r){if(state!=='flight'||b.bounce||rules.open)return;b.seam=clamp(b.seam+x,-18,18);b.rps=clamp(b.rps+r,5,15)}
 window.onkeydown=e=>{
+ if($('feedback').open)return
  if(rules.open){
   if(e.code==='KeyP'&&!e.repeat)rules.close()
   return
@@ -109,7 +112,7 @@ const key=name=>Number(held.has('Arrow'+name))
 let impact='',hold=0
 const aim=vec()
 function frame(now){
- if(rules.open){requestAnimationFrame(frame);return}
+ if(rules.open||$('feedback').open){requestAnimationFrame(frame);return}
  const dt=resumed?0:clamp((now-prev)/1000,0,.085);prev=now;resumed=false
  if(replaying()){renderReplay(dt,ratio);requestAnimationFrame(frame);return}
  time+=dt;clock+=dt
