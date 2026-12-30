@@ -15,6 +15,10 @@ async function shot(name){
  console.log(name)
 }
 await advance(1);await shot('start')
+await p.locator('#guide').click()
+await shot('guide')
+await p.keyboard.press('Escape')
+assert.equal(await p.locator('#rules').isVisible(),false)
 for(const state of ['false','true']){
  await p.locator('#crowd').click()
  assert.equal(await p.locator('#crowd').getAttribute('aria-pressed'),state)
@@ -44,6 +48,11 @@ await p.evaluate(()=>{
 const count=()=>p.evaluate(()=>window.calls.length)
 await p.locator('#go').click({timeout:4000})
 await advance(19);await shot('run')
+await p.locator('#pause').click()
+await advance(100)
+assert.equal(await p.locator('#howTitle').textContent(),'Game paused')
+await p.locator('#rules button').click()
+await advance(1)
 await advance(14)
 if(screen.width<500){
  const cd=await p.context().newCDPSession(p)
@@ -120,4 +129,23 @@ for(let i=0;i<3;i++){
  if(i===1)assert.match(await p.locator('#lean').textContent(),/Expecting extra bounce/)
  if(i===2)assert.match(await p.locator('#detail').textContent(),/Under the bat/)
 }
+const before=await p.locator('#numbers').textContent()
+await p.locator('#replay').click()
+await advance(5)
+await p.locator('#play').click()
+for(const pos of [120,280,530]){
+ await p.locator('#seek').evaluate((el,n)=>{el.value=n;el.dispatchEvent(new Event('input'))},pos)
+ await advance(1)
+ await shot('replay'+pos)
+}
+await p.locator('#play').click();await advance(120)
+assert.equal(await p.locator('#play').textContent(),'Again')
+await p.locator('#return').click()
+assert.equal(await p.locator('#numbers').textContent(),before)
+await p.locator('#strip button').first().click()
+await p.locator('#replay').click()
+assert.match(await p.locator('#replayTag').textContent(),/01/)
+await advance(20);await p.keyboard.press('Escape')
+await p.locator('#go').click();await advance(3)
+assert.equal(await p.locator('i.used').count(),0)
 }finally{await browser.close()}

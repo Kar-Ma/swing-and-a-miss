@@ -54,6 +54,7 @@ export function review(history,m){
  for(let i=0;i<6;i++){
   const a=history[i],button=document.createElement('button')
   if(a){
+   button.dataset.ball=i
    const d=dir(a)
    const curve=d<0?'M19 23 Q19 10 5 5 M6 12 L5 5 L12 3':d>0?'M5 23 Q5 10 19 5 M18 12 L19 5 L12 3':'M12 23 V3 M6 9 L12 3 L18 9'
    button.innerHTML='<span><svg width="20" height="20" viewBox="0 0 24 24"><path d="'+curve+'" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>'+label(a)+'</span>'+names[a.end]

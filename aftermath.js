@@ -69,10 +69,10 @@ export function receive(b,hold){
  const gather=smooth(hold/.27)
  return {...b,gather,takeX:b.takeX??b.x+b.vx*Math.max(0,b.z+7)/-b.vz,y:b.y+.067*gather,z:Math.max(-7,b.z)+.13*smooth((-6.4-b.z)/.6)-.113*gather}
 }
-export function afterContact(b,flying){
+export function afterContact(b,flying,replay=false){
  const wood=broken(b)
  wicketPose(wood?b.age:0,b.hit?.stumpX??b.hit?.x,b.hit?.stumpY??b.hit?.y)
- ball.visible=flying&&(wood||edged(b)||collecting(b))
+ ball.visible=flying&&(replay||wood||edged(b)||collecting(b))
  if(!ball.visible)return
  ball.position.set(b.x,Math.max(.041,b.y),b.z)
  ball.rotation.set(-.12,b.seam*.01745,-b.seam*.018)

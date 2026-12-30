@@ -1,6 +1,6 @@
 # Swing & a Miss
 
-First playable study of a silent cricket ball. Open the sibling HTML in a WebGL2 browser. The game combines custom geometry with adapted CC0 head and shoe meshes. See [asset notes](ASSETS.md). The two commentary voices and stadium ambience are embedded. No network connection required.
+A six-delivery cricket game from the ball’s point of view. Open the sibling HTML in a WebGL2 browser. The game combines custom geometry with adapted CC0 head and shoe meshes. See [asset notes](ASSETS.md). The two commentary voices and stadium ambience are embedded. No network connection required.
 
 Take a wicket in six deliveries. Space or click starts the next ball. After release, tap or hold left for outswing, right for inswing, up for more spin and bounce or down for a skidding delivery. The pitch response is a gameplay choice. The default 480 rpm retains the original bounce. Each delivery reports the height at the bat. Drag on touch devices. The seam holds its angle when released. The pitch ends your control. Try one straight delivery, then a short early nudge. A full-strength curve often misses everything.
 
@@ -84,3 +84,9 @@ The offline bundle is a snapshot. Push new commits and tags to origin and recrea
 In Motion study select Keeper or Slip and toggle Hands. The links #keeper-hands and #slip-hands pause at the catch. Drag to orbit and scrub through the gather. Run `node palm-test.js` to check the actual thumb and little-finger mesh positions across the keeper and both slips and through two diving takes. Run `node arm-test.js` to check elbow continuity.
 
 For catches below the chest the little-finger edges form the cup and the thumbs spread apart. See [New Zealand Cricket skills cards](https://www.nzc.nz/media/3783/nzc-nz-post-superstarter-skills-cards-yr-3-4-web.pdf#page=22) and [Sikana's catching demonstration](https://www.sikana.tv/en/sport/cricket/catch-the-ball).
+
+## Release candidate
+
+Use P, Escape or the pause button during a delivery. Select a completed ball and choose Replay to review the recorded path and scrub from approach to outcome. Escape returns to the over. The replay is silent and does not change the result.
+
+After export, run `node package-test.js` for the HTTP smoke test. Run `node capture.js` to capture a sequence of 1280 × 720 frames for an edited 24 fps gameplay preview and six stills. See [the launch notes](LAUNCH.md) for copy and publication checks.
