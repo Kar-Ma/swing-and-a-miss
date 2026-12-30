@@ -1,79 +1,14 @@
+import {keeperGlove} from './keeper.js'
 import {bareHand} from './hands.js'
 import {trousers} from './trousers.js'
 import {tailoredArm} from './tailoring.js'
 import * as T from 'three'
-import {group,mesh,orb,rod,vec,texture} from './world.js'
-import {form,line} from './form.js'
+import {group,mesh,orb,vec,texture} from './world.js'
+import {form} from './form.js'
 import {rig,solve,point,orient} from './rig.js'
 import {smooth,mix,clamp} from './sim.js'
 
-const ivory=0xfffaeb,leather=0x235248,skin=0x995134
-// Taper along a bent centreline, rounding the tip and blending into the palm.
-function digit(parent,color,points,r){
- const path=new T.CatmullRomCurve3(points.map(p=>vec(...p)))
- const g=new T.TubeGeometry(path,16,r,12,false),v=g.attributes.position
- for(let j=0;j<=16;j++){
-  const u=j/16,centre=path.getPointAt(u)
-  const width=(1.12-.33*u)*Math.sqrt(1-Math.max(0,(u-.78)/.22)**2)
-  for(let i=0;i<13;i++){
-   const k=j*13+i,q=vec().fromBufferAttribute(v,k).sub(centre).multiplyScalar(width).add(centre)
-   v.setXYZ(k,q.x,q.y,q.z)
-  }
- }
- g.computeVertexNormals()
- return mesh(parent,g,color)
-}
-// The keeper has an independent shell. No bare finger mesh lives underneath.
-const dimples=texture(256,256,(c,w,h)=>{
- c.fillStyle='#153937';c.fillRect(0,0,w,h)
- for(let y=4;y<h;y+=8)for(let x=4;x<w;x+=8){
-  c.fillStyle='#387269';c.beginPath();c.arc(x,y,3,0,Math.PI*2);c.fill()
-  c.fillStyle='#1b4841';c.beginPath();c.arc(x,y,1.6,0,Math.PI*2);c.fill()
- }
-})
-const rubber=new T.MeshStandardMaterial({map:dimples,roughness:.78,bumpMap:dimples,bumpScale:.00025})
-function keeperGlove(wrist,mirror){
- const hand=group(wrist),fingers=group(hand,0,-.093,0)
- hand.scale.x=mirror
- const cuff=group(wrist.parent,0,-.262,0)
- // Flared gauntlet with a bound opening and reinforced wrist strap.
- form(cuff,ivory,[[-.024,.039,.037],[.012,.052,.045],[.104,.068,.054],[.11,.066,.052],[.111,.036,.034]])
- for(const [y,r,d,h] of [[.006,.052,.046,.017],[.095,.068,.055,.01]]){
-  form(cuff,leather,[[y,r,d],[y+h,r+.002,d+.002]])
- }
- orb(wrist,ivory,0,0,0,.048,.045,.04)
- form(hand,ivory,[[-.124,0,0],[-.105,.054,.023],[-.082,.064,.03],[-.04,.057,.032],[.012,.043,.031],[.025,0,0]])
- // Rubber wraps across the heel and into four closed padded stalls.
- form(hand,rubber,[[-.115,.05,.009,0,.021],[-.088,.063,.016,0,.018],[-.045,.056,.016,0,.02],[.004,.034,.01,0,.024],[.01,0,0,0,.022]])
- for(let i=0;i<4;i++){
-  const x=(i-1.5)*.031,l=[.098,.105,.099,.085][i],z=i===0?.009:i===3?.007:0
-  const p=[[x,.021,.001],[x,-.021,.001],[x*1.04,-l*.66,.005+z],[x*1.05,-l*.94,.016+z],[x*1.04,-l,.021+z]]
-  const stall=digit(fingers,ivory,p,.019)
-  if(i===3)stall.name="little stall"
-  digit(fingers,rubber,p.map(([a,b,c])=>[a,b,c+.013]),.0165)
-  line(fingers,leather,[[x-.013,-l*.47,-.008],[x,-l*.49,-.013],[x+.013,-l*.47,-.008]],.0015)
- }
- const thumb=[[-.027,-.03,.004],[-.059,-.05,.014],[-.087,-.079,.037],[-.097,-.106,.054],[-.094,-.119,.061]]
- digit(hand,ivory,thumb,.026).name="thumb stall"
- digit(hand,rubber,thumb.map(([a,b,c])=>[a+.005,b,c+.019]),.021)
- // Flexible T-web bridges the protected thumb and index finger.
- const web=new T.BufferGeometry(),v=new T.Float32BufferAttribute(new Float32Array(12),3)
- web.setAttribute('position',v);web.setIndex([0,1,2,0,2,3])
- mesh(hand,web,new T.MeshStandardMaterial({color:leather,side:T.DoubleSide}))
- const start=vec(-.094,-.111,.065),up=vec(0,1,0)
- const welt=rod(hand,ivory,[0,0,0],[0,1,0],.004)
- function cup(){
-  const tip=vec(-.05,-.077,.026).applyQuaternion(fingers.quaternion).add(fingers.position)
-  v.setXYZ(0,-.041,-.056,.022);v.setXYZ(1,...start.toArray())
-  v.setXYZ(2,...tip.toArray());v.setXYZ(3,-.041,-.1,.02)
-  v.needsUpdate=true;web.computeVertexNormals()
-  welt.position.lerpVectors(start,tip,.5)
-  welt.scale.y=start.distanceTo(tip)
-  welt.quaternion.setFromUnitVectors(up,tip.sub(start).normalize())
- }
- cup()
- return {hand,fingers,cup}
-}
+const ivory=0xfffaeb,skin=0x995134
 function catchingHand(wrist,s,keeper){
  // The player faces +Z. Both meshes are built with fingers along -Y,
  // the palm toward +Z and the thumb at -X (the player's right hand).
