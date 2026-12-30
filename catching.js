@@ -153,8 +153,10 @@ export function catcher(scene,x,{torso,head,shoe}){
   const land=dive?smooth((b.elapsed||0)/.42):0
   const push=dive?Math.sin(Math.PI*clamp((p-.07)/.52)):0
   const stretch=dive?Math.sin(Math.PI*clamp((p-.29)/.87)):0
-  const travel=dive?(target-x-dir*(.71-.024*land))*launch:q*.87
-  g.position.set(x+travel,0,-7.42)
+  const travel=dive?(target-x-dir*(.773-.031*land))*launch:q*.87
+  // Sit back as the hands rise to give the forearms room to fold.
+  const sitBack=(.022+.043*reach+.06*high+.07*close)*(1-low)*(1-bank)
+  g.position.set(x+travel,0,-7.42-sitBack)
   shadow.position.set(dir*bank*.09,.007,.08)
   shadow.material.opacity=bank*(.31+.35*land)
   const base=(keeper?.651:.709)+settle+.027*bounce-.061*load+.15*high-(keeper?.201:.259)*low-.044*scoop
@@ -185,14 +187,31 @@ export function catcher(scene,x,{torso,head,shoe}){
    }
    // Anchor a point on the palm to the ball, then solve back to the elbow.
    // For a grass-height chance the hands flatten under it, palms up.
-   const turn=rotation(-.82-.51*low+.24*high,-s*(.46+.20*close),-s*(.87-.46*low+.22*high))
+   const turn=rotation(-.72-.42*low+.28*high,-s*(.46+.20*close),-s*(.62-.30*low+.27*high+.13*reach))
    const top=s!==dir
-   const roll=dir*bank*(top?.54:-.08)
+   const roll=dir*bank*(top?.50:1.04)
    turn.premultiply(rotation(0,0,-roll))
    const gap=(keeper?.069:.054)+.006*low+.032*(1-reach)-.023*close
-   const pocket=vec(s*gap*Math.cos(roll)+mix(q*.13+shift,target-g.position.x,bank),height-.029+.014*high+bank*(top?.06:.01),.59-.07*reach-.113*close).add(g.position)
-   const targetWrist=pocket.sub(vec(0,keeper?-.11:-.095,keeper?.04:.028).applyQuaternion(turn))
-   solve(shoulder,elbow,wrist,targetWrist,vec(s*(.89-.94*low)*(1-bank)-dir*.51*bank,mix(-.58,top?-.46:.16,bank),mix(-.8+1.57*low,.92,bank)))
+   const pocket=vec(s*gap*Math.cos(roll)-dir*bank*(top?0:.066)+mix(q*.13+shift,target-g.position.x,bank),height-.029+.014*high+bank*(top?.06:.01),.59-.07*reach-.113*close+sitBack).add(g.position)
+   const palm=vec(0,keeper?-.11:-.095,keeper?.04:.028)
+   // Keep the elbow behind the wrist throughout the crouch. Switching the
+   // bend direction at knee height flips the forearm forward on low takes.
+   const pole=vec(s*(.46-.21*low),-.55,-1)
+   pole.lerp(vec(-dir*.15,top?-.21:-.16,.85),bank)
+   // Rotate about the palm, preserving contact as the wrist straightens.
+   // Re-solve because shifting the wrist also moves the elbow.
+   const limit=.66+.24*low+.17*close+.10*bank
+   for(let pass=0;pass<3;pass++){
+    const targetWrist=pocket.clone().sub(palm.clone().applyQuaternion(turn))
+    solve(shoulder,elbow,wrist,targetWrist,pole)
+    if(pass===2)break
+    const forearm=point(wrist).sub(point(elbow)).normalize()
+    const handAxis=vec(0,-1,0).applyQuaternion(turn)
+    const angle=forearm.angleTo(handAxis)
+    if(angle<=limit)break
+    const align=new T.Quaternion().setFromUnitVectors(handAxis,forearm)
+    turn.premultiply(new T.Quaternion().slerp(align,1-limit/angle))
+   }
    orient(wrist,turn)
    fingers.rotation.x=-.11-.54*close
    dress()
