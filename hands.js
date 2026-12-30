@@ -63,7 +63,7 @@ function sculpt(){
  for(let i=0;i<p.count;i++){
   const x=p.getX(i)*120+centre[0],y=p.getY(i)*120+centre[1],z=p.getZ(i)*120+centre[2]
   p.setXYZ(i,x*.001,y*.001,z*.001)
-  const thumb=smooth((-x-37)/15)
+  const thumb=smooth((-x-37)/15)*smooth((y+126)/22)
   const fold=smooth((-y-73)/34)*(1-thumb)
   const t=-.57*fold,dy=y+94
   flex.push((x+thumb*10)*.001,(dy*Math.cos(t)-z*Math.sin(t)-94)*.001,(dy*Math.sin(t)+z*Math.cos(t)+thumb*4)*.001)

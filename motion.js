@@ -75,6 +75,20 @@ function diveClip(i,seam){
  return frames
 }
 const dives={keeper:diveClip(0,-5.1),slip:diveClip(2,-4.8)}
+const catchingWrists=[]
+scene.traverse(o=>{if(o.userData.catcher!==undefined)catchingWrists.push(o)})
+let hands=false
+function inspectHands(){
+ const keeper=catching==='keeper',focus=new T.Vector3()
+ for(const wrist of catchingWrists){
+  if(wrist.userData.catcher===(keeper?0:-1.7))
+   focus.addScaledVector(wrist.localToWorld(new T.Vector3(0,keeper?-.11:-.095,.032)),.5)
+ }
+ const d=Math.max(.46,(keeper?.57:.44)/camera.aspect)
+ const pitch=Math.max(Math.asin(clamp((.033-focus.y)/d,-1,1)),tilt)
+ camera.position.set(d*Math.sin(angle)*Math.cos(pitch),d*Math.sin(pitch),d*Math.cos(angle)*Math.cos(pitch)).add(focus)
+ camera.lookAt(focus)
+}
 let diving=false,lowTake=false,catching='',studio=location.hash==='#ball'
 function tab(h,full=false,mode=''){
  replay=examples.includes(mode)?mode:''
@@ -88,6 +102,7 @@ function tab(h,full=false,mode=''){
  $('ball').setAttribute('aria-pressed',String(studio))
  catching=studio||batView||wicket?'':mode
  $('takes').hidden=!catching
+ hands=false;$('hands').setAttribute('aria-pressed','false')
  for(const name of ['keeper','slip','bat','wicket'])$(name).setAttribute('aria-pressed',String(mode===name))
  tilt=studio||batView?0:.09;angle=batView?0:wicket?2.88:studio?Math.PI/2:h?1.27:mode?.12:full?1.32:-1.05;bowling=full;hideBowler()
  $('bowler').setAttribute('aria-pressed',String(full))
@@ -110,6 +125,11 @@ for(const id of ['waist','low','dive'])$(id).onclick=()=>{
  for(const height of ['waist','low','dive'])$(height).setAttribute('aria-pressed',String(height===id))
  t=0;play(true)
 }
+$('hands').onclick=()=>{
+ hands=!hands
+ $('hands').setAttribute('aria-pressed',String(hands))
+ tilt=hands?.51:.09;angle=hands?0:.12
+}
 $('hand').onclick=()=>tab(true)
 $('play').onclick=()=>play(!playing)
 $('rate').onclick=()=>{speed=speed===1?.25:speed*2;$('rate').textContent=speed+'×'}
@@ -127,6 +147,10 @@ window.onresize=size;size()
 let before=0
 function openStudy(){
  const mode=location.hash.slice(1)
+ if(['keeper-hands','slip-hands'].includes(mode)){
+  tab(false,false,mode.split('-')[0]);$('waist').click();$('hands').click()
+  t=.82;play(false);return
+ }
  if(['keeper-dive','slip-dive'].includes(mode)){
   tab(false,false,mode.split('-')[0]);$('dive').click();return
  }
@@ -211,6 +235,7 @@ function draw(now){
   camera.lookAt(.13,.83,1.1)
   $('phase').textContent=f.hit?'Follow-through':index>=pitch?'Downswing':f.z<8?'Front foot planted':f.z<13?'Stride':'Backlift'
  }
+ if(catching&&hands)inspectHands()
  lightPitch(hand?18:bowling?centre().z:catching?-7:0)
  renderer.clear();renderer.render(scene,camera)
  requestAnimationFrame(draw)

@@ -21,7 +21,7 @@ function digit(parent,color,points,r){
   }
  }
  g.computeVertexNormals()
- mesh(parent,g,color)
+ return mesh(parent,g,color)
 }
 // The keeper has an independent shell. No bare finger mesh lives underneath.
 const dimples=texture(256,256,(c,w,h)=>{
@@ -32,9 +32,9 @@ const dimples=texture(256,256,(c,w,h)=>{
  }
 })
 const rubber=new T.MeshStandardMaterial({map:dimples,roughness:.78,bumpMap:dimples,bumpScale:.00025})
-function keeperGlove(wrist,s){
+function keeperGlove(wrist,mirror){
  const hand=group(wrist),fingers=group(hand,0,-.093,0)
- hand.scale.x=s
+ hand.scale.x=mirror
  const cuff=group(wrist.parent,0,-.262,0)
  // Flared gauntlet with a bound opening and reinforced wrist strap.
  form(cuff,ivory,[[-.024,.039,.037],[.012,.052,.045],[.104,.068,.054],[.11,.066,.052],[.111,.036,.034]])
@@ -48,12 +48,13 @@ function keeperGlove(wrist,s){
  for(let i=0;i<4;i++){
   const x=(i-1.5)*.031,l=[.098,.105,.099,.085][i],z=i===0?.009:i===3?.007:0
   const p=[[x,.021,.001],[x,-.021,.001],[x*1.04,-l*.66,.005+z],[x*1.05,-l*.94,.016+z],[x*1.04,-l,.021+z]]
-  digit(fingers,ivory,p,.019)
+  const stall=digit(fingers,ivory,p,.019)
+  if(i===3)stall.name="little stall"
   digit(fingers,rubber,p.map(([a,b,c])=>[a,b,c+.013]),.0165)
   line(fingers,leather,[[x-.013,-l*.47,-.008],[x,-l*.49,-.013],[x+.013,-l*.47,-.008]],.0015)
  }
  const thumb=[[-.027,-.03,.004],[-.059,-.05,.014],[-.087,-.079,.037],[-.097,-.106,.054],[-.094,-.119,.061]]
- digit(hand,ivory,thumb,.026)
+ digit(hand,ivory,thumb,.026).name="thumb stall"
  digit(hand,rubber,thumb.map(([a,b,c])=>[a+.005,b,c+.019]),.021)
  // Flexible T-web bridges the protected thumb and index finger.
  const web=new T.BufferGeometry(),v=new T.Float32BufferAttribute(new Float32Array(12),3)
@@ -74,8 +75,12 @@ function keeperGlove(wrist,s){
  return {hand,fingers,cup}
 }
 function catchingHand(wrist,s,keeper){
- if(keeper)return keeperGlove(wrist,s)
- const hand=bareHand(wrist,s,skin)
+ // The player faces +Z. Both meshes are built with fingers along -Y,
+ // the palm toward +Z and the thumb at -X (the player's right hand).
+ // Mirror the entire hand, including the web, for the +X shoulder.
+ const mirror=-s
+ if(keeper)return keeperGlove(wrist,mirror)
+ const hand=bareHand(wrist,mirror,skin)
  return {cup:close=>{hand.morphTargetInfluences[0]=close}}
 }
 
@@ -97,6 +102,7 @@ export function catcher(scene,x,{torso,head,shoe}){
  torso(chest);head(neck,keeper,keeper?1:x<-2?2:3)
  for(const s of [-1,1]){
   const shoulder=body.bone(chest,'Shoulder'+s,.175*s,.331),elbow=body.bone(shoulder,'Elbow'+s,0,-.313),wrist=body.bone(elbow,'Wrist'+s,0,-.262)
+  wrist.userData.catcher=x
   const dress=tailoredArm(shoulder,elbow,wrist,skin,s)
   const hip=body.bone(waist,'Hip'+s,.093*s,0),knee=body.bone(hip,'Knee'+s,0,-.442),ankle=body.bone(knee,'Ankle'+s,0,-.428)
   const boot=group(ankle,0,-.098,0);shoe(boot,0,0);boot.children[0].rotation.y=0
@@ -141,7 +147,7 @@ export function catcher(scene,x,{torso,head,shoe}){
   const land=dive?smooth((b.elapsed||0)/.42):0
   const push=dive?Math.sin(Math.PI*clamp((p-.07)/.52)):0
   const stretch=dive?Math.sin(Math.PI*clamp((p-.29)/.87)):0
-  const travel=dive?(target-x-dir*(.773-.031*land))*launch:q*.87
+  const travel=dive?(target-x-dir*(.721-.026*land))*launch:q*.87
   // Sit back as the hands rise to give the forearms room to fold.
   const sitBack=(.022+.043*reach+.06*high+.07*close)*(1-low)*(1-bank)
   g.position.set(x+travel,0,-7.42-sitBack)
@@ -175,12 +181,15 @@ export function catcher(scene,x,{torso,head,shoe}){
    }
    // Anchor a point on the palm to the ball, then solve back to the elbow.
    // For a grass-height chance the hands flatten under it, palms up.
-   const turn=rotation(-.72-.42*low+.28*high,-s*(.46+.20*close),-s*(.62-.30*low+.27*high+.13*reach))
+   const turn=rotation(-.91-.36*low+.20*high,-s*(.33+.14*close),s*(.135+.085*low+.075*close))
    const top=s!==dir
    const roll=dir*bank*(top?.50:1.04)
    turn.premultiply(rotation(0,0,-roll))
-   const gap=(keeper?.069:.054)+.006*low+.032*(1-reach)-.023*close
-   const pocket=vec(s*gap*Math.cos(roll)-dir*bank*(top?0:.066)+mix(q*.13+shift,target-g.position.x,bank),height-.029+.014*high+bank*(top?.06:.01),.59-.07*reach-.113*close+sitBack).add(g.position)
+   // As the body rolls, turn the upper palm back towards the lower one.
+   if(top)turn.multiply(rotation(0,dir*bank*1.35,0))
+   // Allow for the thickness of the glove stalls as they fold.
+   const gap=keeper?.069+.007*close-.003*low:.043-.003*low
+   const pocket=vec(s*gap*Math.cos(roll)-dir*bank*(top?0:.066)+mix(q*.13+shift,target-g.position.x,bank),height-.029+.014*high+bank*(top?.06:.01),.525-.005*reach-.113*close+sitBack).add(g.position)
    const palm=vec(0,keeper?-.11:-.095,keeper?.04:.028)
    // Keep the elbow behind the wrist throughout the crouch. Switching the
    // bend direction at knee height flips the forearm forward on low takes.

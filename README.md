@@ -76,3 +76,9 @@ npm run export
 ```
 
 The offline bundle is a snapshot. Push new commits and tags to origin and recreate the bundle when making a release.
+
+## Catching hand checks
+
+In Motion study select Keeper or Slip and toggle Hands. The links #keeper-hands and #slip-hands pause at the catch. Drag to orbit and scrub through the gather. Run `node palm-test.js` to check the actual thumb and little-finger mesh positions across the keeper and both slips and through two diving takes. Run `node arm-test.js` to check elbow continuity.
+
+For catches below the chest the little-finger edges form the cup and the thumbs spread apart. See [New Zealand Cricket skills cards](https://www.nzc.nz/media/3783/nzc-nz-post-superstarter-skills-cards-yr-3-4-web.pdf#page=22) and [Sikana's catching demonstration](https://www.sikana.tv/en/sport/cricket/catch-the-ball).
