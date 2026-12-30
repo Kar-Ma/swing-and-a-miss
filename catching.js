@@ -1,3 +1,4 @@
+import {bareHand} from './hands.js'
 import {trousers} from './trousers.js'
 import {tailoredArm} from './tailoring.js'
 import * as T from 'three'
@@ -74,21 +75,8 @@ function keeperGlove(wrist,s){
 }
 function catchingHand(wrist,s,keeper){
  if(keeper)return keeperGlove(wrist,s)
- const hand=group(wrist),color=skin
- orb(wrist,skin,0,0,0,.031,.029,.026)
- const size=.97
- hand.scale.set(s*size,size,size)
- // Local -Y runs from the wrist to the little finger, +Z faces the ball.
- form(hand,color,[[-.116,.01,.011],[-.098,.041,.018],[-.081,.047,.021],[-.048,.043,.023],[-.024,.034,.022],[.007,.03,.021],[.02,.024,.016]])
- orb(hand,color,-.026,-.049,.011,.022,.041,.018).rotation.z=-.42
- const fingers=group(hand,0,-.091,.002)
- for(let i=0;i<4;i++){
-  const x=(i-1.5)*.0215,l=[.078,.087,.081,.064][i],end=x*1.1
-  const p=[[x,.015,0],[x*1.1,-.016,.002],[end,-l*.61,.013],[end*.97,-l*.89,.027],[end*.91,-l,.041]]
-  digit(fingers,color,p,.0108)
- }
- digit(hand,color,[[-.023,-.034,0],[-.048,-.055,.019],[-.066,-.078,.033],[-.072,-.099,.054],[-.067,-.112,.067]],.014)
- return {hand,fingers}
+ const hand=bareHand(wrist,s,skin)
+ return {cup:close=>{hand.morphTargetInfluences[0]=close}}
 }
 
 const shadeMap=texture(128,128,c=>{
@@ -105,8 +93,8 @@ function groundShade(g,w,d){
 export function catcher(scene,x,{torso,head,shoe}){
  const keeper=x===0,g=group(scene),body=rig(g),arms=[]
  const shadow=groundShade(g,1.9,.94)
- const waist=body.bone(g,'Pelvis'),chest=body.bone(waist,'Spine'),neck=body.bone(chest,'Head',0,.52,.039)
- torso(chest);head(neck,keeper,keeper?1:x<-2?2:0)
+ const waist=body.bone(g,'Pelvis'),chest=body.bone(waist,'Spine'),neck=body.bone(chest,'Head',0,.546,.039)
+ torso(chest);head(neck,keeper,keeper?1:x<-2?2:3)
  for(const s of [-1,1]){
   const shoulder=body.bone(chest,'Shoulder'+s,.175*s,.331),elbow=body.bone(shoulder,'Elbow'+s,0,-.313),wrist=body.bone(elbow,'Wrist'+s,0,-.262)
   const dress=tailoredArm(shoulder,elbow,wrist,skin,s)
@@ -164,7 +152,7 @@ export function catcher(scene,x,{torso,head,shoe}){
   waist.rotation.z=-dir*(.94+.34*land)*bank
   chest.rotation.set(mix(.68+.09*load-.21*high+.32*low+.2*scoop,.39,bank),-.081*x*(1-reach)+.07*q+dir*.59*bank,mix(-.12*q-shift*.9,-dir*(.45-.43*land),bank),'ZXY')
   neck.position.z=.039-.105*bank
-  orient(neck,rotation(mix(.04+.09*load-.16*high+.47*low+.18*scoop,.095,bank),Math.atan2(b.x-g.position.x,Math.max(1.4,b.z+7.4)),-dir*.91*bank))
+  orient(neck,rotation(mix(.085+.09*load-.12*high+.41*low+.14*scoop+.20*reach,.26,bank),Math.atan2(b.x-g.position.x,Math.max(1.4,b.z+7.4)),-dir*.91*bank))
   for(const {shade,s,hip,knee,ankle,shoulder,elbow,wrist,guard,fingers,cup,dress} of arms){
    const lead=s===dir
    const stride=smooth((p-(lead?.11:.46))/.42)
@@ -213,9 +201,9 @@ export function catcher(scene,x,{torso,head,shoe}){
     turn.premultiply(new T.Quaternion().slerp(align,1-limit/angle))
    }
    orient(wrist,turn)
-   fingers.rotation.x=-.11-.54*close
+   if(fingers)fingers.rotation.x=-.11-.54*close
    dress()
-   cup?.()
+   cup(close)
   }
   fitLegs()
  }

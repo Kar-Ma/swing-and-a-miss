@@ -1,7 +1,8 @@
+import {bareHand} from './hands.js'
 import {trousers} from './trousers.js'
 import {tailoredArm,tuckedShirt} from './tailoring.js'
 import * as T from 'three'
-import {scene,group,orb,rod,vec} from './world.js'
+import {scene,group,rod,vec} from './world.js'
 import {head,torso,shoe} from './people.js'
 import {rig,point,orient,solve} from './rig.js'
 import {gripRig} from './grip.js'
@@ -20,9 +21,9 @@ for(const s of [-1,1]){
  const shoulder=joint(chest,'Shoulder'+s,s*.176,.163),elbow=joint(shoulder,'Elbow'+s,0,-.335),wrist=joint(elbow,'Wrist'+s,0,-.28)
  const dress=tailoredArm(shoulder,elbow,wrist,skin,s)
  if(s<0){
-  orb(wrist,skin,0,-.044,0,.036,.064,.046)
-  for(let i=0;i<4;i++)orb(wrist,skin,.008,-.096+.005*Math.abs(i-1),.02*i-.03,.024,.034,.012)
-  orb(wrist,skin,.026,-.058,-.031,.02,.036,.022).rotation.z=.51
+  const free=bareHand(wrist,1,skin)
+  free.rotation.y=Math.PI/2
+  free.morphTargetInfluences[0]=.86
   rod(elbow,white,[0,-.198,0],[0,-.266,0],.044,.04)
  }
  const hip=joint(pelvis,'Hip'+s,.094*s,0),knee=joint(hip,'Knee'+s,0,-.446),ankle=joint(knee,'Ankle'+s,0,-.438)

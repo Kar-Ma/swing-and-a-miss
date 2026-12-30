@@ -1,3 +1,4 @@
+import {crop,shades} from './appearance.js'
 import {trousers} from './trousers.js'
 import {tailoredArm,tunic} from './tailoring.js'
 import {equipment} from './kit.js'
@@ -12,14 +13,19 @@ export function head(p,helmet,variant=0){
  const h=group(p)
  h.scale.set(.96,1,.985)
  const cap=helmet||variant===2
- const face=equipment(h,helmet?'helmet':cap?'cap':'hair',cap?0xd69e80:0xc38d70)
+ const face=equipment(h,helmet?'helmet':cap?'cap':'hair',cap?0xc49476:0xc49075)
  face.position.y=cap?-.008:.003
  if(!cap){
-  face.rotation.z=.155
-  orb(h,0x291913,0,.025,-.044,.086,.096,.073)
+  face.rotation.z=.214;face.position.x=-.012
+  crop(h)
+  if(variant===3)shades(h)
+ }else{
+  form(h,0x2a211e,[[-.078,.041,.018,0,-.055],[-.059,.063,.037,0,-.056],[-.038,.077,.046,0,-.06],[-.019,.083,.05,0,-.066],[.026,.082,.043,0,-.054]])
  }
  face.scale.x=variant===1?.96:1
- orb(h,skin,0,-.106,-.009,.055,.091,.054)
+ // The collar already contains the base of the neck. Round off the
+ // jaw underneath so looking down never exposes a flat cut over the shirt.
+ form(h,skin,[[-.102,0,0,0,-.006],[-.084,.049,.048,0,-.008],[-.054,.064,.066,0,-.012],[-.012,.07,.068,0,-.006],[.035,0,0]])
  if(!helmet)return h
  const shell=new T.MeshStandardMaterial({color:0x202327,roughness:.36,metalness:.18})
  form(h,shell,[[.016,.124,.139,0,-.011],[.04,.126,.142,0,-.011],[.09,.12,.134,0,-.015],[.127,.10,.111,0,-.019],[.153,.069,.083,0,-.023],[.169,.038,.045,0,-.023],[.175,0,0,0,-.023]])
