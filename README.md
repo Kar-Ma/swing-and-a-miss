@@ -2,7 +2,7 @@
 
 First playable study of a silent cricket ball. Open the sibling HTML in a WebGL2 browser. The game combines custom geometry with adapted CC0 head and shoe meshes. See [asset notes](ASSETS.md). The two commentary voices and stadium ambience are embedded. No network connection required.
 
-Take a wicket in six deliveries. Space or click starts the next ball. After release, tap or hold left for outswing, right for inswing, up for more backspin or down for less. Drag on touch devices. The seam holds its angle when released. The pitch ends your control. Try one straight delivery, then a short early nudge. A full-strength curve often misses everything.
+Take a wicket in six deliveries. Space or click starts the next ball. After release, tap or hold left for outswing, right for inswing, up for more spin and bounce or down for a skidding delivery. The pitch response is a gameplay choice. The default 480 rpm retains the original bounce. Each delivery reports the height at the bat. Drag on touch devices. The seam holds its angle when released. The pitch ends your control. Try one straight delivery, then a short early nudge. A full-strength curve often misses everything.
 
 ## Development
 

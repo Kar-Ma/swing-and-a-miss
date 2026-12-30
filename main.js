@@ -22,7 +22,7 @@ function dots(){
 dots()
 const touch=matchMedia('(pointer:coarse)').matches
 const help=touch?'Drag sideways for seam · Drag up or down for spin':'← →  Seam angle　 ↑ ↓  Spin　 ·　 Space to bowl'
-$('hint').textContent=touch?'Drag sideways to swing • Up or down for spin':'← →   Adjust seam　　　 ↑ ↓   Adjust spin'
+$('hint').textContent=touch?'Drag sideways to swing • Up for bounce, down for skid':'← →   Adjust seam　　　 ↑ More bounce   ↓ More skid'
 $('go').textContent='Bowl first ball  →'
 $('crowd').onclick=()=>{
  const on=toggleCrowd()
@@ -117,7 +117,8 @@ function frame(now){
   if(b.end){
    if(!hold&&['keeper','slip','miss','leave'].includes(b.end))strike(162,.23,.7)
    hold+=dt
-   if(hold>=(receive(b,hold).dive?.54:(broken(b)||edged(b)||collecting(b))?.32:0)){
+   const caught=b.end==="keeper"||b.end==="slip"
+   if(hold>=(receive(b,hold).dive?.65:caught?.5:(broken(b)||edged(b)||collecting(b))?.32:0)){
     end()
    }
   }

@@ -36,7 +36,7 @@ function line(b,history,m){
 }
 function describe(b){
  const a=b.bounce.angle,cm=Math.round(Math.abs(b.movement)*100)
- return 'Ball '+(b.i+1)+' · '+(cm?cm+' cm '+(b.movement<0?'away':'in'):'No swing')+' · '+Math.abs(a).toFixed(1)+'° '+(a<0?'out':a>0?'in':'upright')+' · '+b.bounce.rpm+' rpm'+(b.appeal?' · '+b.appeal.reason:'')
+ return 'Ball '+(b.i+1)+' · '+(cm?cm+' cm '+(b.movement<0?'away':'in'):'No swing')+' · '+Math.abs(a).toFixed(1)+'° '+(a<0?'out':a>0?'in':'upright')+' · '+b.bounce.rpm+' rpm · '+Math.round(b.batHeight*100)+' cm high at bat'+(b.appeal?' · '+b.appeal.reason:'')
 }
 export function review(history,m){
  const b=history.at(-1),win=wicket(b.end)

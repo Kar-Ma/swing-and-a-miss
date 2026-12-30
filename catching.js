@@ -77,12 +77,12 @@ export function catcher(scene,x,{torso,head,shoe}){
   // Load the far leg first. The hips travel less than the hands on a dive.
   const dive=take&&b.dive,dir=Math.sign(target-x)||1
   const p=clamp((1.7-b.z)/8.57)
-  const launch=dive?smooth((p-.25)/.75):0
+  const launch=dive?smooth((p-.19)/.81):0
   const bank=dive?smooth((p-.31)/.69):0
   const land=dive?smooth((b.elapsed||0)/.42):0
   const push=dive?Math.sin(Math.PI*clamp((p-.07)/.52)):0
   const stretch=dive?Math.sin(Math.PI*clamp((p-.29)/.87)):0
-  const travel=dive?(target-x-dir*(.721-.026*land))*launch:q*.87
+  const travel=dive?(target-x-dir*(.697-.002*land))*launch:q*.87
   // Sit back as the hands rise to give the forearms room to fold.
   const sitBack=(.022+.043*reach+.06*high+.07*close)*(1-low)*(1-bank)
   g.position.set(x+travel,0,-7.42-sitBack)
@@ -126,13 +126,25 @@ export function catcher(scene,x,{torso,head,shoe}){
    const gap=keeper?.069+.007*close-.003*low:.043-.003*low
    const pocket=vec(s*gap*Math.cos(roll)-dir*bank*(top?0:.066)+mix(q*.13+shift,target-g.position.x,bank),height-.029+.014*high+bank*(top?.06:.01),.525-.005*reach-.113*close+sitBack).add(g.position)
    const palm=vec(0,keeper?-.11:-.095,keeper?.04:.028)
+   // Express the ball centre in each palm's frame. The hands bank as
+   // a pair, then wrap inwards around the same sphere during the take.
+   const seat=take&&!b.grounded?smooth((-b.z-4.2)/2.65):0
+   if(seat){
+    const cupTurn=rotation(0,0,-dir*bank*.85)
+     .multiply(rotation(-.83-.38*low+.22*high+.16*close,0,0))
+     .multiply(rotation(0,-s*(.40+(keeper?.39:.32)*close),s*(.19+(keeper?.17:.09)*close)))
+    turn.slerp(cupTurn,seat)
+    const centre=vec(s*(keeper?-.047:-.029),keeper?-.089+.017*close*close:-.081+.014*close*close,keeper?.062:.054)
+    palm.lerp(centre,seat)
+    pocket.lerp(vec(b.x,b.y,-6.87-.113*close),seat)
+   }
    // Keep the elbow behind the wrist throughout the crouch. Switching the
    // bend direction at knee height flips the forearm forward on low takes.
    const pole=vec(s*(.46-.21*low),-.55,-1)
    pole.lerp(vec(-dir*.15,top?-.21:-.16,.85),bank)
    // Rotate about the palm, preserving contact as the wrist straightens.
    // Re-solve because shifting the wrist also moves the elbow.
-   const limit=.66+.24*low+.17*close+.10*bank
+   const limit=.66+.24*low+.17*close+.10*bank+.25*seat
    for(let pass=0;pass<3;pass++){
     const targetWrist=pocket.clone().sub(palm.clone().applyQuaternion(turn))
     solve(shoulder,elbow,wrist,targetWrist,pole)
@@ -145,7 +157,7 @@ export function catcher(scene,x,{torso,head,shoe}){
     turn.premultiply(new T.Quaternion().slerp(align,1-limit/angle))
    }
    orient(wrist,turn)
-   if(fingers)fingers.rotation.x=-.11-.54*close
+   if(fingers)fingers.rotation.x=-.11-.65*close
    dress()
    cup(close)
   }

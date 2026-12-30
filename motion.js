@@ -149,7 +149,7 @@ function openStudy(){
  const mode=location.hash.slice(1)
  if(['keeper-hands','slip-hands'].includes(mode)){
   tab(false,false,mode.split('-')[0]);$('waist').click();$('hands').click()
-  t=.82;play(false);return
+  t=.98;play(false);return
  }
  if(['keeper-dive','slip-dive'].includes(mode)){
   tab(false,false,mode.split('-')[0]);$('dive').click();return

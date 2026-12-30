@@ -41,3 +41,15 @@ function over(seq){
 for(const seq of [[-10,-10,10],[0,0,10],[18,18,18,18,18,18],[-18,-18,-18,-18,-18,-18]])console.log(seq,over(seq).map(b=>b.end))
 assert(win(over([-10,-10,10]).at(-1)))
 assert(!win(over([0,0,10]).at(-1)))
+
+// A fixed line must climb progressively with spin on every length.
+for(let i=0;i<6;i++){
+ let height=0
+ for(let r=5;r<=15;r++){
+  const b=run(i,0,r)
+  assert(b.batHeight>height)
+  height=b.batHeight
+ }
+}
+assert.equal(run(2,-4.8,5,1).end,'short')
+assert.equal(run(2,-4.8,15,1).end,'slip')

@@ -65,8 +65,8 @@ function sculpt(){
   p.setXYZ(i,x*.001,y*.001,z*.001)
   const thumb=smooth((-x-37)/15)*smooth((y+126)/22)
   const fold=smooth((-y-73)/34)*(1-thumb)
-  const t=-.57*fold,dy=y+94
-  flex.push((x+thumb*10)*.001,(dy*Math.cos(t)-z*Math.sin(t)-94)*.001,(dy*Math.sin(t)+z*Math.cos(t)+thumb*4)*.001)
+  const t=-(.84-.14*smooth((x-10)/20))*fold,dy=y+94
+  flex.push((x+thumb*9)*.001,(dy*Math.cos(t)-z*Math.sin(t)-94)*.001,(dy*Math.sin(t)+z*Math.cos(t)+thumb*5)*.001)
   const palm=smooth(z/18)*smooth((-y-5)/35)
   const crease=Math.exp(-(((y+74+.18*x)/2.3)**2))+.7*Math.exp(-(((y+59-.22*x)/2)**2))
   const tone=1+.13*palm-.15*crease*palm

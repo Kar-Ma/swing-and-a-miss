@@ -67,7 +67,7 @@ export function receive(b,hold){
  if(b.grounded||(!collecting(b)&&b.hit?.type!=='nick')||Math.abs(b.x)>1.9||b.z> -6.4)return b
  // Slow into the palms, then let the arms absorb the remaining travel.
  const gather=smooth(hold/.27)
- return {...b,gather,takeX:b.takeX??b.x+b.vx*Math.max(0,b.z+7)/-b.vz,y:b.y+.067*gather,z:b.z+.13*smooth((-6.4-b.z)/.6)-.113*gather}
+ return {...b,gather,takeX:b.takeX??b.x+b.vx*Math.max(0,b.z+7)/-b.vz,y:b.y+.067*gather,z:Math.max(-7,b.z)+.13*smooth((-6.4-b.z)/.6)-.113*gather}
 }
 export function afterContact(b,flying){
  const wood=broken(b)

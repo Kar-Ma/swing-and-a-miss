@@ -30,7 +30,7 @@ export function tick(b,dt=step){
  const speed=Math.hypot(b.vx,b.vy,b.vz),q=.5*1.2*Math.PI*.036**2*speed**2/.16
  const drag=.47*q/speed
  const side=b.bounce||b.hit?0:q*.115*Math.sin(3*b.seam*rad)
- b.vx+=(side-drag*b.vx)*dt;b.vy+=(-9.81-drag*b.vy+(b.hit?0:q*b.rps*.008))*dt;b.vz-=drag*b.vz*dt
+ b.vx+=(side-drag*b.vx)*dt;b.vy+=(-9.81-drag*b.vy+(b.hit?0:q*(8+.35*(b.rps-8))*.008))*dt;b.vz-=drag*b.vz*dt
  b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt
  if(!b.bounce){
   b.shift=b.x-(-.31+(18.45-b.z)*lines[b.i]/37)
@@ -43,7 +43,10 @@ export function tick(b,dt=step){
   if(b.y<=.036){
    const f=(prev.y-.036)/(prev.y-b.y)
    b.bounce={rpm:Math.round(b.rps*60),angle:b.seam,x:mix(prev.x,b.x,f),z:mix(prev.z,b.z,f),time:b.t}
-   b.vy=-b.vy*.62;b.y=.036+(1-f)*dt*b.vy
+   // Gameplay tuning: keep stock length and lift close across spins,
+   // then trade skid for extra carry around the original 480 rpm bounce.
+   const rebound=b.rps<8?mix(.42,.62,(b.rps-5)/3):mix(.62,.87,(b.rps-8)/7)
+   b.vy=-b.vy*rebound;b.y=.036+(1-f)*dt*b.vy
    b.vz*=.84;b.vx=b.vx*.84+(.14+.69*smooth((Math.abs(b.seam)-11)/6))*Math.sin(3*b.seam*rad)
    b.rps=-4
   }
@@ -53,6 +56,7 @@ export function tick(b,dt=step){
   for(const z of [1.73,1.48,0,-.32]){
    if(prev.z<z||b.z>=z)continue
    const f=(prev.z-z)/(prev.z-b.z),x=mix(prev.x,b.x,f),y=mix(prev.y,b.y,f),d=x-b.bat
+   if(z===1.73)b.batHeight=y
    if(z===1.73)b.movement=x-(-.31+(18.45-z)*lines[b.i]/37)
    function hit(type,vx,vy,vz){
     b.hit={type,x,y,z,time:b.t};Object.assign(b,{x,y,z,vx,vy,vz});b.rps=2
