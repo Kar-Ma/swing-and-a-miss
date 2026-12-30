@@ -134,18 +134,22 @@ export function pose(b,time=0){
  const reach=Math.min(.09,Math.max(0,-b.bat-.07))*shift
  const leave=b.leave?swing:0
  const settle=follow*.048
+ // Commit before the bounce. Let the shoulders rise with the higher guard.
+ const raised=b.bladeLift*(1-leave)
+ const brace=raised*(.24+.76*shift)
+
  // Weight goes back on pickup. The front foot lands before the downswing.
  pelvis.position.set(.248+anticip*.5-.035*shift-reach*.38,.924+breath-.069*shift-.017*load+.038*follow,.92-.017*load+.227*shift-.09*leave-settle)
  pelvis.rotation.set(.035*shift,-.04*load,.015*Math.sin(time*2)*idle)
  lumbar.rotation.set(.11+.19*shift-.05*follow,-.59+.42*shift-.09*load,.06+reach*.31,'YXZ')
- chest.rotation.set(.119+.205*shift-.06*follow,-.3+.116*shift-.32*watching,.028+reach*.5,'YXZ')
+ chest.rotation.set(.119-.32*brace+.205*shift-.06*follow,-.3+.116*shift-.32*watching,.028+reach*.5,'YXZ')
  const track=Math.atan2(b.x-.1,Math.max(.9,z-1.26))
  orient(neck,rotations(.14+.24*shift,-.23+.3*track-.68*watching,.024))
  orient(skull,rotations(.062+.31*shift+.14*swing-.32*watching,.8*track-.055-1.5*watching,-.034))
  // A small tap in guard, then the blade loads behind the body and comes
  // down to the actual collision plane. The leave lifts both hands clear.
  const tap=.5+.5*Math.sin(time*3.1)
- bat.position.set(mix(.032+anticip+.047*load,b.leave?.226:b.bat,swing),.849+.027*tap*idle+.126*load+(b.leave?.178:-.101)*swing+settle,1.215+.086*load+.486*swing-.191*leave-settle)
+ bat.position.set(mix(.032+anticip+.047*load,b.leave?.226:b.bat,swing),.849+raised*(.22+.78*swing)+.027*tap*idle+.126*load+(b.leave?.178:-.101)*swing+settle,1.215+.086*load+.486*swing-.191*leave-settle)
  bat.rotation.set(.39*(1-swing)+.88*load+1.23*leave+.11*follow,.045*(1-swing),-.17*(1-swing)-.34*load+.17*leave)
  for(const {hip,knee,ankle,front,guard,toe} of legs){
   const foot=front?vec(.164+(.071+anticip*.5)*(1-plant),.094+Math.sin(plant*Math.PI)*.081,1.25-.23*(1-plant)):vec(.299,.094+.028*shift,.607+.018*shift)

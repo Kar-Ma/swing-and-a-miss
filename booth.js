@@ -1,4 +1,5 @@
 const $=id=>document.getElementById(id)
+import {bounceExpectation} from './sim.js'
 import {broadcast,choose} from './radio.js'
 export const names={
  block:'Defended',wood:'Bowled',played:'Played on',lbw:'LBW',pad:'Pad',batpad:'Bat & pad',keeper:'Keeper',slip:'Slip',wide:'Edged',inside:'Inside edge',short:'Fell short',leave:'Left',miss:'Beaten'
@@ -10,6 +11,9 @@ const label=b=>['Away','Straight','In'][dir(b)+1]
 function line(b,history,m){
  const d=dir(b),n=history.length,last=history[n-2]
  const trick=b.memory*d<-.76
+ if(b.underBat&&b.end==='wood')return 'He played for the bounce. Under the bat and into the stumps!'
+ if(b.underBat&&b.end==='miss')return 'Under the bat! Just missed the stumps.'
+ if(b.end==='block'&&n<6&&bounceExpectation(history)>.85)return 'He’s expecting extra bounce now. Look how high he holds the bat.'
  const variants={
  block:['Right behind it. A very straight bat.','Solid in defence. No way through there.','Soft hands. Killed it at his feet.'],
  wood:['Through the gate! Listen to those stumps!'],
@@ -43,7 +47,8 @@ export function review(history,m){
  $('result').textContent=headline[b.end]||names[b.end]
  $('detail').textContent=line(b,history,m)
  $('tally').textContent=['away','straight','in'].map((name,i)=>history.filter(a=>dir(a)===i-1).length+' '+name).join('   ·   ')
- $('lean').textContent=win?'Wicket on ball '+history.length:history.length===6?'Over complete':Math.abs(m)<.33?'Guard balanced':(Math.abs(m)>.78?'Expecting ':'Leaning towards ')+(m<0?'outswing':'inswing')
+ const high=bounceExpectation(history)>.85
+ $('lean').textContent=win?'Wicket on ball '+history.length:history.length===6?'Over complete':high?'Expecting extra bounce'+(Math.abs(m)>.78?(m<0?' + outswing':' + inswing'):''):Math.abs(m)<.33?'Guard balanced':(Math.abs(m)>.78?'Expecting ':'Leaning towards ')+(m<0?'outswing':'inswing')
  b.radio=choose(b,history,m,dir,win)
  const strip=$('strip');strip.replaceChildren()
  for(let i=0;i<6;i++){

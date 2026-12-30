@@ -16,8 +16,8 @@ const report=await page.evaluate(async()=>{
  const player=scene.getObjectByName('Striker'),bat=player.children.at(-1),stats={}
  let joints=0,skins=0
  player.traverse(o=>{if(o.isBone)joints++;if(o.isSkinnedMesh)skins++})
- for(let m of [-1,0,1])for(let s of [-18,-11,-7,0,8,18]){
-  const b=delivery(2,m);b.seam=s
+ for(let read of [0,1])for(let m of [-1,0,1])for(let s of [-18,-11,-7,0,8,18]){
+  const b=delivery(2,m,read);b.seam=s
   for(let i=0;!b.end;i++){
    tick(b)
    if(i%6)continue

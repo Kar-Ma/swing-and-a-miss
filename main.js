@@ -7,7 +7,7 @@ import {broken,edged,collecting,receive,afterContact,followEdge,wicketCamera} fr
 import {foreground} from './ball.js'
 import {runUp,hush,silence} from './radio.js'
 import {review,wicket} from "./booth.js"
-import {expectation,delivery,tick,step,clamp,smooth,mix} from './sim.js'
+import {bounceExpectation,expectation,delivery,tick,step,clamp,smooth,mix} from './sim.js'
 import {startSound,bed,strike,mute,toggleCrowd} from './sound.js'
 const $=id=>document.getElementById(id)
 let state='intro',b=delivery(),time=0,clock=0,prev=0,acc=0,memory=0,results=[],held=new Set(),lastFoot=-1,drag,ratio
@@ -36,11 +36,11 @@ function start(){
  startSound()
  if(results.length===6||wicket(b.end)){results=[];memory=0}
  runUp(results.length)
- b=delivery(results.length,memory);clock=acc=0;lastFoot=-1;state='run';drag=null;dots()
+ b=delivery(results.length,memory,bounceExpectation(results));clock=acc=0;lastFoot=-1;state='run';drag=null;dots()
  $('intro').hidden=$('finish').hidden=$('action').hidden=true;$('meters').hidden=false
  $('count').textContent='Ball 0'+(results.length+1)
  $('balls').title='Current over'
- $('cue').textContent=Math.abs(memory)>.78?(memory<0?'EXPECTING OUTSWING':'EXPECTING INSWING'):'RUN-UP'
+ $('cue').textContent=b.bounceRead>.85?'EXPECTING EXTRA BOUNCE':Math.abs(memory)>.78?(memory<0?'EXPECTING OUTSWING':'EXPECTING INSWING'):'RUN-UP'
 }
 $('go').onclick=start
 function end(){

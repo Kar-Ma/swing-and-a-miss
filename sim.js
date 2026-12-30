@@ -10,6 +10,16 @@ export function expectation(history){
  }
  return m
 }
+// Read the kick off the pitch independently of swing or delivery length.
+// One lively ball nudges the guard. Repetition commits the hands higher.
+export function bounceExpectation(history){
+ let read=0
+ for(const b of history){
+  const kick=clamp((b.bounce.rebound-.62)/.16,-1,1)
+  read=clamp(.65*read+.62*kick,-1,1)
+ }
+ return read
+}
 export function lbw(b,x,y,z){
  const t=-z/b.vz
  const at=x+b.vx*t, height=y+b.vy*t-4.905*t*t
@@ -19,8 +29,9 @@ export function lbw(b,x,y,z){
 }
 const lines=[.55,.49,.535,.63,.52,.57]
 const rad=Math.PI/180
-export function delivery(i=0,memory=0){
- return {i,memory,x:-.31,y:2.16,z:18.45,vx:lines[i],vy:[-3.85,-3.52,-3.72,-4.28,-3.59,-4.04][i],vz:-37,
+export function delivery(i=0,memory=0,bounceRead=0){
+ const bladeLift=.30*Math.max(0,bounceRead)**2
+ return {i,memory,bounceRead,bladeLift,x:-.31,y:2.16,z:18.45,vx:lines[i],vy:[-3.85,-3.52,-3.72,-4.28,-3.59,-4.04][i],vz:-37,
  t:0,seam:0,rps:8,spin:0,bat:-.061,bounce:null,hit:null,end:null,age:0,shift:0,read:0}
 }
 export function tick(b,dt=step){
@@ -46,6 +57,7 @@ export function tick(b,dt=step){
    // Gameplay tuning: keep stock length and lift close across spins,
    // then trade skid for extra carry around the original 480 rpm bounce.
    const rebound=b.rps<8?mix(.42,.62,(b.rps-5)/3):mix(.62,.87,(b.rps-8)/7)
+   b.bounce.rebound=rebound
    b.vy=-b.vy*rebound;b.y=.036+(1-f)*dt*b.vy
    b.vz*=.84;b.vx=b.vx*.84+(.14+.69*smooth((Math.abs(b.seam)-11)/6))*Math.sin(3*b.seam*rad)
    b.rps=-4
@@ -62,6 +74,8 @@ export function tick(b,dt=step){
     b.hit={type,x,y,z,time:b.t};Object.assign(b,{x,y,z,vx,vy,vz});b.rps=2
    }
    if(z===1.73&&!b.leave&&y<.735&&Math.abs(d)<.09){
+    // The full ball must clear the toe. Continue to the pad and stumps.
+    if(y+.036<.024+b.bladeLift){b.underBat=true;continue}
     if(Math.abs(d)<.055)hit('block',-2,.35,6)
     else if(d<0){
      // Thick edges run along the ground. Only a narrow band carries.

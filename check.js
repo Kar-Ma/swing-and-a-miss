@@ -1,4 +1,4 @@
-import {tick,delivery,expectation,lbw} from './sim.js'
+import {tick,delivery,bounceExpectation,expectation,lbw} from './sim.js'
 import assert from 'node:assert/strict'
 const outcomes=new Set()
 function run(i,s,r=8,m=0,ramp=false){
@@ -53,3 +53,24 @@ for(let i=0;i<6;i++){
 }
 assert.equal(run(2,-4.8,5,1).end,'short')
 assert.equal(run(2,-4.8,15,1).end,'slip')
+
+function bounceSequence(rates){
+ const history=[]
+ for(const rps of rates){
+  const b=delivery(history.length,expectation(history),bounceExpectation(history))
+  b.rps=rps
+  while(!b.end)tick(b)
+  history.push(b)
+ }
+ return history
+}
+for(const high of [13,14,15]){
+ const setup=bounceSequence([high,high,5])
+ assert.deepEqual(setup.map(b=>b.end),['block','block','wood'])
+ const last=setup.at(-1)
+ assert(last.underBat&&last.batHeight+.036<.024+last.bladeLift)
+ assert(bounceExpectation(setup)<.1)
+}
+for(const rates of [[8,8,5],[15,8,5],[8,15,5],[15,15,8],[15,15,15]]){
+ assert(bounceSequence(rates).every(b=>b.end==='block'&&!b.underBat))
+}

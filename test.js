@@ -97,4 +97,27 @@ if(screen.width>500){
  assert.match(await p.locator('#numbers').textContent(),/Ball 1/)
  assert.equal(await p.locator('#strip .won').count(),1)
 }
+// Play a fresh over through the real keyboard and touch controls.
+await p.reload()
+await advance(1)
+for(let i=0;i<3;i++){
+ await p.locator('#go').click()
+ await advance(34)
+ const up=i<2
+ if(screen.width<500){
+  const cd=await p.context().newCDPSession(p)
+  for(const [type,y] of [['touchStart',430],['touchMove',up?130:650],['touchEnd',430]]){
+   await cd.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:155,y}]})
+  }
+  await cd.detach()
+ }else{
+  const key=up?'ArrowUp':'ArrowDown'
+  await p.keyboard.down(key);await advance(23);await p.keyboard.up(key)
+ }
+ await advance(screen.width<500?116:93)
+ await shot('bounceSetup'+i)
+ assert.equal(await p.locator('#result').textContent(),up?'Defended':'Bowled!')
+ if(i===1)assert.match(await p.locator('#lean').textContent(),/Expecting extra bounce/)
+ if(i===2)assert.match(await p.locator('#detail').textContent(),/Under the bat/)
+}
 }finally{await browser.close()}

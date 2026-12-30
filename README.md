@@ -4,6 +4,8 @@ First playable study of a silent cricket ball. Open the sibling HTML in a WebGL2
 
 Take a wicket in six deliveries. Space or click starts the next ball. After release, tap or hold left for outswing, right for inswing, up for more spin and bounce or down for a skidding delivery. The pitch response is a gameplay choice. The default 480 rpm retains the original bounce. Each delivery reports the height at the bat. Drag on touch devices. The seam holds its angle when released. The pitch ends your control. Try one straight delivery, then a short early nudge. A full-strength curve often misses everything.
 
+Try two straight deliveries at 900 rpm. When the batter expects extra bounce, use 300 rpm on the same line. The batter remembers the kick off the pitch separately from swing. A ball that clears the raised toe still has to beat the pad and hit the stumps. Changing the bounce weakens the read, and a new over clears it.
+
 ## Development
 
 Use Node 22 and npm ci if dependencies are missing. Run npm run dev for Vite. Run npm run export to regenerate dist and the sibling standalone file. Use node check.js for 14,652 simulation cases and targeted checks. After export, npm test exercises recorded commentary, replay, mute controls, a complete over, restart and a setup wicket. Use node test.js mobile for simulated touch. The browser checks require Chrome and save screenshots in ../../work.
