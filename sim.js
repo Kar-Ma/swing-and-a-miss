@@ -2,6 +2,8 @@ export const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n))
 export const mix=(a,b,t)=>a+(b-a)*t
 export const smooth=t=>(t=clamp(t),t*t*(3-2*t))
 export const step=1/1200
+// The batter only remembers what happened at the crease. A delivery
+// left alone teaches him less than one that forced him to play.
 export function expectation(history){
  let m=0
  for(const ball of history){

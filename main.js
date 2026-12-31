@@ -129,6 +129,8 @@ function frame(now){
  }
  if(state==='flight'){
   steer((key('Right')-key('Left'))*dt*10,(key('Up')-key('Down'))*dt*4)
+  // Slow the flight enough for a human to steer. Accumulate simulation
+  // time separately so every screen advances the same fixed-size steps.
   const rate=broken(b)?.21+.49*smooth(b.age/.32):b.hit?.205:b.bounce?.091:.085
   acc+=(clock===0?0:dt)*rate
   while(acc>=step&&!b.end){

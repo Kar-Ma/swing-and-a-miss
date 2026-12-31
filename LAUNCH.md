@@ -1,6 +1,6 @@
 # Swing & a Miss
 
-## Astra Games listing draft
+## Original listing draft
 
 **Title**  Swing & a Miss
 
@@ -30,12 +30,11 @@ The batter learns from earlier deliveries. Select a ball in the over to hear its
 
 What if the cricket ball had a plan? You get six balls to take one wicket. The batter remembers your last delivery. Make him expect the wrong one.
 
-## Publishing checklist
+## Published game
 
-1. Deploy the contents of the web ZIP to a static host. Serve index.html at the public game address over HTTPS. Keep the launch materials and private repository separate. Enable Brotli or gzip if available. The standalone HTML includes scripts, images, fonts if present, audio and the Three.js notice.
-2. Open the public link signed out. Confirm the game starts without an account or download. Check hardware-accelerated WebGL 2, audio after the first tap, drag controls and rotation on a physical phone. Test a complete over and scrub a replay. Try Safari and a second desktop browser.
-3. For a quick demonstration, hold Up for two straight deliveries, then hold Down on the third. The expected progression is two defensive shots and a bowled wicket. The silent Gameplay.mp4 is an edited capture of this sequence. The game has sound.
-4. Sign in with a YC account at [Astra Games](https://astra-games.ycombinator.com/) and use Submit Yours with the public play link. The [listing guide](https://astra-games.ycombinator.com/llms.txt) accepts Codex projects, encourages prompts and public source links, and describes review before listing. Leave the source link empty while the repository is private. Check the listing status after submitting.
+[Play the game](https://swing-and-a-miss.moka-9186.chatgpt.site/) · [Astra Games listing](https://astra-games.ycombinator.com/g/swing-a-miss-2r4)
+
+For a quick demo, hold Up for two straight deliveries, then hold Down on the third. You should see two defensive shots and a bowled wicket. The original launch kit has a silent preview. The social cut adds the game’s commentary and sound effects.
 
 ## Credits and scope
 
